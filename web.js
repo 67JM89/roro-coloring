@@ -1,7 +1,17 @@
 // 웹사이트에서만 쓰는 코드: 인터넷 없이 열기, 그림 오래 보관하기, 무음 모드에서도 소리 내기.
 (() => {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').then((r) => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
+    // 새 버전이 오면 아무것도 누르지 않아도 바뀝니다. 칠하는 중에는 기다렸다가 첫 화면에서 잠시 쉴 때 새로 엽니다.
+    const sw = navigator.serviceWorker, had = !!sw.controller; let touched = Date.now(), fresh = false;
+    for (const t of ['pointerdown', 'pointermove', 'scroll', 'hashchange']) addEventListener(t, () => { touched = Date.now(); }, { capture: true, passive: true });
+    sw.addEventListener('controllerchange', () => {
+      if (!had || fresh) return; fresh = true;
+      setInterval(() => { if (document.getElementById('studio').hidden && !document.querySelector('dialog[open]') && Date.now() - touched > 3000) location.reload(); }, 500);
+    });
+    sw.register('sw.js').then((r) => {
+      const look = () => { if (!document.hidden) r.update().catch(() => {}); };
+      document.addEventListener('visibilitychange', look); setInterval(look, 600000);
+    }).catch(() => {});
   }
   try { navigator.storage?.persist?.().catch(() => {}); } catch {}
 
