@@ -31,7 +31,7 @@ const React1 = (() => {
   // 틈새를 가릴 때 씁니다: 그 점의 도형 크기(1200x900 좌표)와, 눈동자 안인지
   const who = (x, y) => {
     if (!root) return null; const pt = root.createSVGPoint(), all = leaves(root);
-    for (let i = all.length - 1; i >= 0; i--) { const e = all[i], m = e.getAttribute('fill') !== 'none' && e.getCTM(); if (!m) continue; pt.x = x; pt.y = y; let hit = false; try { hit = e.isPointInFill(pt.matrixTransform(m.inverse())); } catch {} if (!hit) continue; const b = e.getBBox(), k = Math.abs(m.a * m.d - m.b * m.c); return { box: [b.width * k, b.height], eye: !!e.closest('[stroke=none]')?.querySelector(`[fill="${K}"]`) }; }
+    for (let i = all.length - 1; i >= 0; i--) { const e = all[i], m = e.getAttribute('fill') !== 'none' && e.getCTM(); if (!m) continue; pt.x = x; pt.y = y; let hit = false; try { hit = e.isPointInFill(pt.matrixTransform(m.inverse())); } catch {} if (!hit) continue; const b = e.getBBox(), k = Math.abs(m.a * m.d - m.b * m.c); return { el: e, set: e.closest('[data-l]'), box: [b.width * k, b.height], eye: !!e.closest('[stroke=none]')?.querySelector(`[fill="${K}"]`) }; }
     return null;
   };
   const find = (x, y) => { const e = leaf(x, y); return e && (e.closest('[data-p]') || e.closest('[data-l]')); };
