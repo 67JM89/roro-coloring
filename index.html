@@ -17,13 +17,12 @@
 </head><body>
 <script>if(!window.HTMLDialogElement||!HTMLDialogElement.prototype.showModal)document.write('<p style="padding:24px;font-size:20px">This iPad needs iPadOS 15.4 or later. Please update it in Settings.<br>이 기기는 iPadOS 15.4 이상이 필요해요. 설정에서 업데이트해 주세요.</p>')</script>
 <main id="home">
-  <header id="head"><i id="logo" aria-hidden="true"></i><h1 class="sr">로로랑 색칠해</h1><button class="ic" id="mute2"></button><button class="ic gear" id="toGate" aria-label="설정"></button></header>
+  <header id="head"><i id="logo" aria-hidden="true"></i><h1 class="sr">로로랑 색칠해</h1><button class="ic" id="mute"></button><button class="ic gear" id="toGate" aria-label="설정"></button></header>
   <div id="scroll"><div class="chips" id="chips"></div><div id="feed"></div><div id="tail"></div><div class="foot"></div></div>
-  <div id="mini" hidden><button id="miniGo" aria-label="이어서 칠하기"></button><button id="miniX" aria-label="닫기"></button></div>
-  <nav id="tabs"><button id="tabHome" aria-label="처음으로"></button><button id="sketchGo" aria-label="그리기"></button><button id="surprise" aria-label="깜짝 그림"></button><button id="tabMine" aria-label="내 그림"></button></nav>
+  <nav id="tabs"><button id="tabHome" aria-label="그림책"></button><button id="sketchGo" aria-label="그리기"></button><button id="tabMine" aria-label="내 그림"></button></nav>
 </main>
 <main id="studio" hidden>
-  <div class="top"><button class="back" id="back" aria-label="뒤로"></button><button class="say" id="say" aria-label="다시 듣기"></button><button class="ic" id="mute"></button><button class="go" id="done" aria-label="다 했어요"></button></div>
+  <div class="top"><button class="back" id="back" aria-label="뒤로"></button><button class="say" id="say" aria-label="다시 듣기"></button><button class="go" id="done" aria-label="다 했어요"></button></div>
   <div class="rail"><div id="tools"></div><div><button class="ic" id="undo" aria-label="되돌리기"></button><button class="ic" id="redo" aria-label="다시 하기"></button><button class="ic" id="wipe" aria-label="처음부터 다시"></button></div></div>
   <button class="tool" id="pal" data-t="erase" aria-label="지우개"></button>
   <div class="hold"><div class="paper" id="paper"><div id="sheet"><canvas id="cp" width="1600" height="1200"></canvas><canvas id="ck" width="1600" height="1200"></canvas><canvas id="cl" width="1600" height="1200"></canvas><canvas id="cr" width="1200" height="900"></canvas><canvas id="cv" width="1200" height="900"></canvas><div id="left"></div><div class="ring" id="ring" hidden></div></div></div></div>
