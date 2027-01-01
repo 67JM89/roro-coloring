@@ -6,7 +6,9 @@
     for (const t of ['pointerdown', 'pointermove', 'scroll', 'hashchange']) addEventListener(t, () => { touched = Date.now(); }, { capture: true, passive: true });
     sw.addEventListener('controllerchange', () => {
       if (!had || fresh) return; fresh = true;
-      setInterval(() => { if (document.getElementById('studio').hidden && !document.querySelector('dialog[open]') && Date.now() - touched > 3000) location.reload(); }, 500);
+      // 새로 열면 다시 누를 때까지 소리가 안 나므로, 소리가 켜져 있으면 1분 동안 아무도 만지지 않을 때까지 기다립니다.
+      const loud = () => { const s = typeof Sound === 'undefined' ? {} : Sound.state(); return s.on && s.ctx === 'running'; };
+      setInterval(() => { if (document.getElementById('studio').hidden && !document.querySelector('dialog[open]') && Date.now() - touched > (loud() ? 60000 : 3000)) location.reload(); }, 500);
     });
     sw.register('sw.js').then((r) => {
       const look = () => { if (!document.hidden) r.update().catch(() => {}); };
