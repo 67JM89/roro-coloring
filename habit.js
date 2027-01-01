@@ -1,0 +1,68 @@
+// 하루 그림 수: 정한 만큼만 새 그림을 열고, 다 칠하면 로로와 함께 잠듭니다. 어른이 설정에서 바꿉니다.
+// 시작한 그림은 끝까지 칠할 수 있습니다. 시간으로 끊지 않고, 미리 경고하지 않고, 연속 출석이나 보상도 두지 않습니다.
+Object.assign(EN, { '내일 또 만나요!': 'See you tomorrow!', '오늘의 그림': "Today's pictures", '하루 그림 수': 'Pictures a day', '제한 없음': 'No limit', '설정': 'Settings', '오늘 한 장 더': 'One more today' });
+const Habit = (() => {
+  const BASE = 3, MAX = 5, KEY = 'roro-habit', $ = (id) => document.getElementById(id);
+  // n: 하루 장수(0은 제한 없음), more: 어른이 오늘만 더 준 장수, got: 오늘 시작한 그림 [{ id, done, fin }] (fin: 한 번이라도 완성함)
+  let H = { n: BASE, day: '', more: 0, got: [] }, app = null, now = null, sung = false;
+  try { H = { ...H, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+  if (!Array.isArray(H.got)) H.got = [];
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(H)); } catch {} };
+  const today = () => { const d = new Date(Date.now() - 4 * 36e5); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-'); }; // 새 하루는 새벽 4시에
+  const roll = () => { const t = today(); if (H.day !== t) { H.day = t; H.more = 0; H.got = []; now = null; sung = false; keep(); } };
+  const left = () => { roll(); return H.n ? Math.max(0, H.n + H.more - H.got.length) : Infinity; };
+  const open = (id) => H.got.find((g) => g.id === id && !g.done);
+  const may = (id) => left() > 0 || !!open(id);
+  const over = () => left() === 0;                            // 오늘 새로 열 그림이 없음
+  const asleep = () => over() && H.got.every((g) => g.done);  // 시작한 그림도 모두 완성함
+  const visit = (id) => { roll(); now = open(id) || null; };
+  // 처음 색이 닿을 때 한 장으로 셉니다. 열어 보기만 한 그림은 세지 않습니다.
+  const start = (id) => { roll(); if (!now || now.id !== id) { now = open(id); if (!now) H.got.push(now = { id, done: false }); } else if (!now.done) return; now.done = false; keep(); };
+  const again = (id) => { if (now?.fin && left() > 0) { now.done = true; H.got.push(now = { id, done: false }); keep(); } }; // 완성한 그림을 새로 칠하면 새 한 장
+  const mayWipe = () => !now?.fin || left() > 0;
+
+  /* ---------- 그림 ---------- */
+  const svg = (box, body, w) => `<svg viewBox="${box}" fill="#fff" stroke="#2a1a4a" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${body}</svg>`;
+  const MOON = svg('0 0 60 60', '<path d="M38 7 A24 24 0 1 0 53 40 A20 20 0 0 1 38 7Z" fill="#ffd02e"/>', 4);
+  const GEAR = svg('-30 -30 60 60', [0, 45, 90, 135].map((a) => `<path d="M0 -23 V23" stroke-width="12" transform="rotate(${a})"/>`).join('') + '<circle r="16" fill="#2a1a4a"/><circle r="7" stroke="none"/>', 4);
+  const PAGE = (on) => svg('0 0 40 32', `<rect x="3" y="3" width="34" height="26" rx="6" fill="${on ? '#fff' : 'none'}"/>${on ? '<path d="M10 22 Q16 8 21 17 T31 11" fill="none" stroke="#ff5a4f" stroke-width="4"/>' : ''}`, 3.5);
+  const shut = roro(RORO).replace(eyes(62, -14, .95), line('M-84 -14 q22 20 44 0') + line('M40 -14 q22 20 44 0'));
+  const NIGHT = `<svg viewBox="-330 -300 660 700" fill="#fff" stroke="${K}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M215 -270 A82 82 0 1 0 290 -150 A68 68 0 0 1 215 -270Z" fill="#ffd02e"/><g class="nap">${shut}</g><g fill="none" stroke="#fff" stroke-width="13"><path class="z" d="M-250 -60 h44 l-44 50 h44"/><path class="z" d="M-300 -170 h58 l-58 66 h58"/></g></svg>`;
+
+  const DAY = `<svg viewBox="-215 -240 430 650" fill="#fff" stroke="${K}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${roro(RORO)}</svg>`; // 아직 칠하던 그림이 있으면 깨어 기다립니다
+
+  /* ---------- 화면 ---------- */
+  const night = document.createElement('section'), pages = document.createElement('div'), show = document.createElement('dialog');
+  night.id = 'night'; night.hidden = true; pages.className = 'pagesLeft'; pages.hidden = true; show.id = 'show'; document.body.append(show);
+  show.innerHTML = '<button><img alt=""></button>'; show.onclick = () => show.close();
+  night.onclick = (e) => { if (e.target.closest('[data-gear]')) return $('toGate').click(); const b = e.target.closest('[data-id]'); if (!b) return; if (open(b.dataset.id)) { Sound.tone(520, .12, 700); return app.go(b.dataset.id); } Sound.tone(392, .5, 392, .08); show.querySelector('img').src = b.querySelector('img').src; show.showModal(); };
+  const lull = () => [659, 587, 523, 392, 440, 523].forEach((f, i) => Sound.tone(f, 1, f, .07, i * .42));
+  const draw = () => {
+    if (!app) return; const rest = over(), sleep = asleep();
+    document.body.classList.toggle('rested', rest); document.body.classList.toggle('slept', sleep); night.hidden = !rest; night.classList.toggle('sleep', sleep);
+    pages.hidden = rest || !H.n; const all = H.n + H.more;
+    if (!pages.hidden) { pages.innerHTML = Array.from({ length: all }, (_, i) => PAGE(i >= H.got.length)).join(''); pages.setAttribute('role', 'img'); pages.setAttribute('aria-label', `${tr('오늘의 그림')} ${H.got.length}/${all}`); }
+    if (rest) { const seen = new Set(), list = H.got.slice().sort((a, b) => a.done - b.done).filter((g) => !seen.has(g.id) && seen.add(g.id)); // 칠하던 그림을 앞에
+      night.innerHTML = `<div class="bed">${sleep ? NIGHT : DAY}${sleep ? `<h1>${tr('내일 또 만나요!')}</h1>` : ''}</div><div class="mine">${list.map((g) => `<button data-id="${g.id}" class="${g.done ? '' : 'on'}" aria-label="${app.name(g.id)}"><img alt="" src="${app.src(g.id)}">${g.done ? '' : app.brush}</button>`).join('')}</div><button class="ic" data-gear="1" aria-label="${tr('설정')}">${GEAR}</button>`; }
+    const band = typeof Music !== 'undefined'; if (band) Music.mood(sleep ? 'lullaby' : null); // 다 놀면 배경 음악도 자장가로
+    if (sleep && !sung && !$('home').hidden) { sung = true; if (!band || !Music.state().on) lull(); }
+    settings();
+  };
+  // 완성 창이 열리기 직전에 부릅니다. 마지막 그림이면 다음으로 이끄는 단추를 치우고 집 대신 달을 보여 줍니다.
+  let homeIcon = '';
+  const end = (id) => {
+    roll(); if (!now || now.id !== id) now = open(id); if (now) { now.done = now.fin = true; keep(); }
+    $('fin').classList.toggle('bye', asleep()); const stop = over(), b = $('next'), old = b.querySelector('svg'); homeIcon = homeIcon || old.outerHTML;
+    for (const k of ['go', 'again', 'up']) if (stop) $(k).hidden = true; else if (k === 'again') $(k).hidden = false;
+    old.outerHTML = asleep() ? MOON : homeIcon; b.querySelector('span').textContent = asleep() ? tr('내일 또 만나요!') : tr('처음으로');
+  };
+
+  /* ---------- 어른용 설정 ---------- */
+  const set = document.createElement('div'); set.id = 'habitSet';
+  const settings = () => { set.innerHTML = `<div class="seg" role="group" aria-label="${tr('하루 그림 수')}"><i>${PAGE(true)}</i>${[1, 2, 3, 4, MAX, 0].map((n) => `<button data-n="${n}" aria-pressed="${H.n === n}" aria-label="${n || tr('제한 없음')}">${n || '∞'}</button>`).join('')}</div>${H.n ? `<button class="pill soft" data-more="1" aria-label="${tr('오늘 한 장 더')}">${PAGE(true)}<span>+1</span></button>` : ''}`; };
+  set.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; roll(); if (b.dataset.more) H.more = Math.max(H.more, H.got.length - H.n) + 1; else { H.n = +b.dataset.n; H.more = 0; } keep(); Sound.tone(520, .12, 700); app.draw(); };
+  const init = (a) => { app = a; $('home').prepend(night); ($('home').querySelector('.hero .txt') || $('home')).append(pages); const r = $('adult').querySelector('.row'); r ? r.after(set) : $('adult').append(set); };
+  // 밤새 켜 둔 화면도 다음 날 다시 열면 새로 시작합니다.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && app && !$('home').hidden) app.draw(); });
+  return { init, may, visit, start, again, mayWipe, end, draw, over };
+})();

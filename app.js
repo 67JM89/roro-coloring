@@ -125,6 +125,7 @@ const flood = (px, py, bar0) => {
 };
 
 const commit = (b, both) => {
+  if (tool !== 'erase') Habit.start(pic.id); // 하루 그림 수
   hist.push({ b, p: bP.getImageData(b.x, b.y, b.w, b.h), k: both ? bB.getImageData(b.x, b.y, b.w, b.h) : null, n: tool === 'erase' ? 0 : 1 });
   copy(bP, P, b); if (both) { copy(bB, B, b); rebar(b); }
   fut = []; let sum = 0; for (let i = hist.length - 1; i >= 0; i--) { sum += hist[i].b.w * hist[i].b.h * (hist[i].k ? 8 : 4); if (sum > 7e7 && i < hist.length - 1) { hist = hist.slice(i + 1); break; } }
@@ -274,7 +275,7 @@ const ui = () => {
   const on = ['fill', 'brush', 'pencil'].slice(0, learned());
   if (tool !== 'erase' && !on.includes(tool)) tool = 'fill'; $('pal').setAttribute('aria-pressed', tool === 'erase'); if (!on.includes(last)) last = 'fill';
   $('tools').innerHTML = on.map((t) => `<button class="tool" data-t="${t}" aria-label="${tr(T[t][0])}" aria-pressed="${t === tool}">${T[t][1]}</button>`).join('');
-  $('undo').disabled = !hist.length; $('redo').disabled = !fut.length;
+  $('undo').disabled = !hist.length; $('redo').disabled = !fut.length; $('wipe').disabled = !Habit.mayWipe();
   let h = ''; if (learned() > 1) { h = (S.lv > 2 ? [[.65, tr('아주 연하게')], [.35, tr('연하게')], [0, tr('그대로')], [-.22, tr('진하게')], [-.45, tr('아주 진하게')]] : [[.45, tr('연하게')], [0, tr('그대로')], [-.3, tr('진하게')]]).map(([a, n]) => { const c = a ? shade(base, a) : base; return `<button class="shade" data-s="${c}" aria-label="${n}" aria-pressed="${c === color}" style="background:${c}"></button>`; }).join('');
     if (tool !== 'fill') h += '<hr>' + [6, 14, 25].map((d, i) => `<button data-z="${i}" aria-label="${tr('굵기')} ${i + 1}" aria-pressed="${i === size}"><svg class="stroke" viewBox="0 0 64 40" fill="none" stroke-linecap="round"><path d="M16 24 Q26 10 34 20 T49 17" stroke="#2a1a4a" stroke-width="${d + 5}"/><path d="M16 24 Q26 10 34 20 T49 17" stroke="${tool === 'erase' ? '#fff' : color}" stroke-width="${d}"/></svg></button>`).join('');
     if (S.lv > 2) h += `<hr><button data-p="1" aria-pressed="${soft}" aria-label="${tr('은은한 색')}">${ICON.soft}</button><button data-v="1" aria-pressed="${zoom.k > 1 || picking}" aria-label="${zoom.k > 1 ? tr('원래 크기') : tr('크게 보기')}">${zoom.k > 1 ? ICON.unzoom : ICON.zoom}</button>`; }
@@ -369,6 +370,7 @@ const fresh = () => ({ acts: 0, used: {}, counted: false });
 const openPic = async (id) => {
   const t = ++token; work = null; unguide(); held(); $('home').hidden = true; $('studio').hidden = false; scrollTo(0, 0);
   pic = findPic(id); document.body.classList.toggle('sketch', !!pic.sketch); React1.open(pic); cancelAnimationFrame(liveRaf); for (const c of [P, B, L, bP, bB, V]) c.clearRect(0, 0, W, H); hist = []; fut = [];
+  Habit.visit(id);
   $('ring').hidden = true; $('left').innerHTML = ''; const cur = pic; await saving;
   const [img, w] = await Promise.all([load(uri(wrap(cur.svg, W, H))), getWork(id)]); if (t !== token) return;
   Q.clearRect(0, 0, W, H); Q.drawImage(img, 0, 0, W, H); const im = Q.getImageData(0, 0, W, H), d = im.data;
@@ -383,12 +385,12 @@ const openPic = async (id) => {
   if (!work.acts) coach();
 };
 const go = (h) => { if (location.hash.slice(1) === h) route(); else location.hash = h; };
-const route = () => { const id = location.hash.replace(/^#pic-/, ''), x = findPic(id); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (pic) { settle(); flush(); } if (x && (!x.open || learned() > 2)) openPic(id); else home(); };
+const route = () => { const id = location.hash.replace(/^#pic-/, ''), x = findPic(id); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (pic) { settle(); flush(); } if (x && (!x.open || learned() > 2) && Habit.may(id)) openPic(id); else home(); };
 addEventListener('hashchange', route);
 const nextPic = (but) => { const ok = PICS.filter((x) => x.lv === S.lv && x.id !== but && (!x.open || learned() > 2)); return ok.find((x) => !mem[x.id]?.counted) || ok[Math.floor(Math.random() * ok.length)]; };
 const home = async () => {
   const t = ++token; try { speechSynthesis.cancel(); } catch {}
-  React1.stop(); $('studio').hidden = true; $('home').hidden = false; pic = work = null; document.body.classList.remove('sketch'); await saving; await Promise.all([...PICS.map((x) => x.id), ...S.pages].map(getWork)); if (t !== token) return; draw();
+  React1.stop(); $('studio').hidden = true; $('home').hidden = false; pic = work = null; document.body.classList.remove('sketch'); if (Habit.over()) Habit.draw(); await saving; await Promise.all([...PICS.map((x) => x.id), ...S.pages].map(getWork)); if (t !== token) return; draw();
 };
 const src = (x) => mem[x.id]?.thumb || uri(wrap(x.svg));
 const card = (x) => { const lock = x.open && learned() < 3; return `<button class="card ${lock ? 'lock' : ''}" data-id="${x.id}" ${lock ? 'aria-disabled="true"' : ''}><span class="f"><img alt="" src="${src(x)}">${lock ? T.pencil[1] : mem[x.id]?.counted ? starI : ''}</span>${tr(x.name)}</button>`; };
@@ -414,6 +416,7 @@ const draw = () => {
   const all = S.pages.slice().reverse(), some = allPages ? all : all.slice(0, 5);
   $('pages').innerHTML = `<button class="card new" data-id="new"><span class="f"><i>${T.brush[1]}</i></span>${tr('새 종이')}</button>` + some.map((id) => card(findPic(id))).join(''); $('allPages').hidden = all.length <= 5; more($('allPages'), !allPages, all.length); $('book').hidden = !all.length || !!theme;
   $('big').setAttribute('aria-pressed', S.big); $('big').textContent = S.big ? tr('보통 글씨로') : tr('큰 글씨로');
+  Habit.draw();
 };
 $('home').addEventListener('click', (e) => { const b = e.target.closest('.card[data-id]'); if (!b) return; const x = findPic(b.dataset.id === 'new' ? newPage() : b.dataset.id); if (x.open && learned() < 3) { tone(240, .15, 180); toast(tr('연필을 만나면 열려요!')); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; } tone(520, .12, 700); go('pic-' + x.id); });
 $('start').onclick = () => { tone(520, .12, 700); go('pic-' + $('start').dataset.id); };
@@ -453,7 +456,7 @@ $('done').onclick = () => {
   $('finP').className = 'sr'; $('finP').textContent = mine ? tr('세상에 하나뿐인 그림이에요.') : pic.open ? tr('로로 혼자서는 못 그릴 그림이에요.') : S.lv === 2 && S.stage === 2 && !gift && !work.used.brush ? tr('다음엔 붓으로도 칠해 볼까요?') : tr('이 색은 당신만 고를 수 있어요.');
   label('more', mine ? tr('더 그릴래요') : tr('더 칠할래요')); label('again', mine ? tr('새 종이에 그릴래요') : tr('새로 칠할래요')); $('go').hidden = !!mine;
   $('up').hidden = !(!mine && S.lv < 4 && !gift && learned() >= (S.lv === 2 ? 3 : 0) && S.won[S.lv] >= 3); if (!$('up').hidden) label('up', Lang.now === 'en' ? `Try “${tr(LEVELS[S.lv][0])}” next?` : `이제 “${LEVELS[S.lv][0]}” 해 볼까요?`);
-  $('fin').showModal(); voice($('finT').textContent);
+  Habit.end(pic.id); $('fin').showModal(); voice($('finT').textContent);
 };
 $('more').onclick = () => { $('fin').close(); if (gift) meet(true); };
 $('up').onclick = () => { $('fin').close(); S.lv++; keep(); go(''); };
@@ -484,7 +487,7 @@ $('save').onclick = async () => { if (!READY.photo) return; try { const b = awai
 
 $('wipe').onclick = () => { settle(); $('askP').textContent = pic.sketch ? tr('이 종이에 그린 그림이 모두 지워져요.') : tr('지금까지 칠한 색이 모두 지워져요.'); const th = document.createElement('canvas'); th.width = 480; th.height = 360; paint(th, 480, 360); $('askPic').src = th.toDataURL('image/jpeg', .85); $('ask').showModal(); voice(tr('처음부터 다시 할까요?')); };
 $('askNo').onclick = () => $('ask').close();
-const blank = () => { if (!work) return; settle(); P.clearRect(0, 0, W, H); B.clearRect(0, 0, W, H); commit(ALL, true); work = fresh(); dirty(); say(easy() ? tr('아무 데나 톡! 눌러 보세요.') : tr(pic.ask) || tr(TIP[tool])); };
+const blank = () => { if (!work) return; settle(); Habit.again(pic.id); P.clearRect(0, 0, W, H); B.clearRect(0, 0, W, H); commit(ALL, true); work = fresh(); dirty(); say(easy() ? tr('아무 데나 톡! 눌러 보세요.') : tr(pic.ask) || tr(TIP[tool])); };
 $('askYes').onclick = () => { $('ask').close(); blank(); };
 $('again').onclick = () => { $('fin').close(); if (pic.sketch) return go('pic-' + newPage()); $('wipe').click(); };
 $('ask').addEventListener('close', () => { if (gift) meet(true); }); // 새 도구는 어느 쪽을 골라도 만납니다.
@@ -499,5 +502,6 @@ $('adultOk').onclick = () => $('adult').close();
 // 오래된 태블릿에서도 종이가 4:3을 지키도록 크기를 직접 잽니다.
 const fit = () => { const h = $('paper').parentNode, w = Math.min(h.clientWidth, h.clientHeight * 4 / 3); if (w > 0) { $('paper').style.width = w + 'px'; $('paper').style.height = w * .75 + 'px'; } };
 if (window.ResizeObserver) new ResizeObserver(fit).observe($('paper').parentNode); else { addEventListener('resize', fit); $('studio').addEventListener('click', () => setTimeout(fit)); }
+Habit.init({ go: (id) => go('pic-' + id), draw: () => draw(), src: (id) => src(findPic(id)), name: (id) => tr(findPic(id).name), brush: T.brush[1] });
 setLang(); draw(); route();
 }

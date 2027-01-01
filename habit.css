@@ -1,0 +1,17 @@
+/* 하루 그림 수 (habit.js) */
+.pagesLeft{display:flex;gap:8px;justify-content:center}.pagesLeft svg{width:44px;height:36px}
+#home .hero .pagesLeft svg[aria-hidden]{display:block}
+.slept #home{background:#3b2d6b}.rested #home>*:not(#night){display:none!important}#fin.bye #finP{display:none}
+.rested #home{display:flex;flex-direction:column}.rested #home[hidden]{display:none}
+#night{position:relative;flex:1;display:grid;align-content:center;gap:28px;padding-block:max(24px,env(safe-area-inset-top)) 20px;text-align:center;color:#fff}
+#night .bed>svg{width:min(70vw,42vh);display:block;margin:0 auto}#night h1{margin-top:10px}
+#night .nap{transform-origin:0 390px;animation:nap 4.5s ease-in-out infinite}@keyframes nap{50%{transform:scale(1.015,.975)}}
+#night .z{animation:zz 4.5s ease-in-out infinite}#night .z+.z{animation-delay:.6s}@keyframes zz{0%,100%{opacity:.15}50%{opacity:1}}
+#night .mine{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
+#night .mine button{position:relative;width:min(27vw,210px);border-radius:20px;border:6px solid #b99af0;background:#fff;overflow:hidden}
+#night .mine img{display:block;width:100%;aspect-ratio:4/3}
+#night:not(.sleep) .bed>svg{width:min(40vw,26vh)}#night:not(.sleep) .mine button{width:min(40vw,300px)}#night .mine .on{border-color:#ff5a4f}
+#night .mine .on svg{position:absolute;right:6px;bottom:6px;width:34%;height:auto;--c:#ff5a4f}
+#show{background:none;padding:0;width:min(900px,calc(100vw - 28px),calc((100vh - 60px)*1.33))}#show button{display:block;width:100%}#show img{display:block;width:100%;border-radius:24px;border:10px solid #ffd02e;background:#fff}
+#habitSet{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#habitSet .seg{flex:1 1 300px;grid-template-columns:auto repeat(6,minmax(0,1fr));align-items:center}#habitSet svg{width:44px;height:36px;display:block}#habitSet .pill{display:flex;align-items:center;gap:8px;padding:0 20px}
+#night .ic{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;background:#ffffff40}

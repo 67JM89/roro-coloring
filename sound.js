@@ -36,5 +36,5 @@ const Sound = (() => {
   for (const t of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(t, () => { if (on) ctx(); }, true);
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { rubStop(); ac.suspend().catch(() => {}); } else if (on) ctx(); });
   const set = (o, l) => { on = o; level = l; if (!on) rubStop(); if (out) out.gain.setTargetAtTime(gain(), ac.currentTime, .015); };
-  return { tone, pop, call, set, rubStart, rubMove, rubStop, NOTE, state: () => ({ on, level, ctx: ac?.state }) };
+  return { bus: () => on && ctx() ? { ac, out, noise } : null, calls: CALL, tone, pop, call, set, rubStart, rubMove, rubStop, NOTE, state: () => ({ on, level, ctx: ac?.state }) };
 })();
