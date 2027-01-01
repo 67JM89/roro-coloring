@@ -37,7 +37,7 @@ const Habit = (() => {
   show.innerHTML = '<button><img alt=""></button>'; show.onclick = () => show.close();
   night.onclick = (e) => { if (e.target.closest('[data-gear]')) return $('toGate').click(); const b = e.target.closest('[data-id]'); if (!b) return; if (open(b.dataset.id)) { Sound.tone(520, .12, 700); return app.go(b.dataset.id); } Sound.tone(392, .5, 392, .08); show.querySelector('img').src = b.querySelector('img').src; show.showModal(); };
   const lull = () => [659, 587, 523, 392, 440, 523].forEach((f, i) => Sound.tone(f, 1, f, .07, i * .42));
-  let hush = 0; const mood = (m) => typeof Music !== 'undefined' && (Music.mood(m), true);
+  let hush = 0;
   const draw = () => {
     if (!app) return; const rest = over(), sleep = asleep();
     document.body.classList.toggle('rested', rest); document.body.classList.toggle('slept', sleep); night.hidden = !rest; night.classList.toggle('sleep', sleep);
@@ -45,8 +45,8 @@ const Habit = (() => {
     if (!pages.hidden) { pages.innerHTML = Array.from({ length: all }, (_, i) => PAGE(i >= H.got.length)).join(''); pages.setAttribute('role', 'img'); pages.setAttribute('aria-label', `${tr('오늘의 그림')} ${H.got.length}/${all}`); }
     if (rest) { const seen = new Set(), list = H.got.slice().sort((a, b) => a.done - b.done).filter((g) => !seen.has(g.id) && seen.add(g.id)); // 칠하던 그림을 앞에
       night.innerHTML = `<div class="bed">${sleep ? NIGHT : DAY}${sleep ? `<h1>${tr('내일 또 만나요!')}</h1>` : ''}</div><div class="mine">${list.map((g) => `<button data-id="${g.id}" class="${g.done ? '' : 'on'}" aria-label="${app.name(g.id)}"><img alt="" src="${app.src(g.id)}">${g.done ? '' : app.brush}</button>`).join('')}</div><button class="ic" data-gear="1" aria-label="${tr('설정')}">${GEAR}</button>`; }
-    if ($('home').hidden) return settings();
-    if (!sleep) { clearTimeout(hush); mood(null); } else if (!sung) { sung = true; if (mood('lullaby')) { clearTimeout(hush); hush = setTimeout(() => mood('quiet'), 84e3); } else lull(); } // 자장가는 한 번만 들려주고 조용해집니다
+    const band = typeof Music !== 'undefined'; if (band && !(sleep && sung)) { clearTimeout(hush); Music.mood(sleep ? 'lullaby' : null); if (sleep) hush = setTimeout(() => Music.mood('quiet'), 84e3); } // 다 놀면 자장가를 한 번 들려주고 조용해집니다
+    if (sleep && !sung && !$('home').hidden) { sung = true; if (!band || !Music.state().on) lull(); }
     settings();
   };
   // 완성 창이 열리기 직전에 부릅니다. 마지막 그림이면 다음으로 이끄는 단추를 치우고 집 대신 달을 보여 줍니다.

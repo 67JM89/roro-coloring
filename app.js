@@ -387,7 +387,7 @@ const openPic = async (id) => {
 const go = (h) => { if (location.hash.slice(1) === h) route(); else location.hash = h; };
 const route = () => { const id = location.hash.replace(/^#pic-/, ''), x = findPic(id); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (pic) { settle(); flush(); } if (x && (!x.open || learned() > 2) && Habit.may(id)) openPic(id); else home(); };
 addEventListener('hashchange', route);
-const nextPic = (but) => { const ok = PICS.filter((x) => x.lv === S.lv && x.id !== but && (!x.open || learned() > 2)); return ok.find((x) => !mem[x.id]?.counted) || ok[Math.floor(Math.random() * ok.length)]; };
+const nextPic = (but) => { const s = Story.next(S.lv, (id) => mem[id]?.counted, but); if (s) return s; const ok = PICS.filter((x) => x.lv === S.lv && x.id !== but && (!x.open || learned() > 2)); return ok.find((x) => !mem[x.id]?.counted) || ok[Math.floor(Math.random() * ok.length)]; };
 const home = async () => {
   const t = ++token; try { speechSynthesis.cancel(); } catch {}
   React1.stop(); $('studio').hidden = true; $('home').hidden = false; pic = work = null; document.body.classList.remove('sketch'); if (Habit.over()) Habit.draw(); await saving; await Promise.all([...PICS.map((x) => x.id), ...S.pages].map(getWork)); if (t !== token) return; draw();
