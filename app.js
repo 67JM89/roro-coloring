@@ -186,8 +186,22 @@ const together = (b) => {
   for (const [x, y] of pals) { if (seen(x / .75, y / .75)) continue; const c = region(x / .75, y / .75); if (!c || c.size > b.size * 2.5 || c.size < b.size * .3) continue; Q.drawImage(M.canvas, 0, 0); n++; x0 = Math.min(x0, c.x); y0 = Math.min(y0, c.y); x1 = Math.max(x1, c.x + c.w); y1 = Math.max(y1, c.y + c.h); }
   copy(M, Q, ALL); return { ...b, x: x0, y: y0, w: x1 - x0, h: y1 - y0, n };
 };
+// 틈새 돕기(gap.js). 손가락이 작은 하얀 칸을 살짝 빗나가면 그 칸으로 옮기고, 큰 칸을 칠하면 딸린 틈새도 함께 칠합니다.
+const white = (x, y) => bP.getImageData(x, y, 1, 1).data[3] <= 60;
+const aim = (x, y) => {
+  if (pic.sketch) return null; const c = Gap.cell(x, y), u = Math.round(x), v = Math.round(y), px = W / sheet.getBoundingClientRect().width; if (c && white(u, v)) return null; // 하얀 칸을 바로 누름
+  const d = bP.getImageData(Math.max(0, Math.min(W - 1, u)), Math.max(0, Math.min(H - 1, v)), 1, 1).data, n = parseInt(color.slice(1), 16), same = c && [16, 8, 0].every((s, i) => Math.abs((n >> s & 255) - d[i]) < 12);
+  return Gap.near(x, y, Math.min(90, (same ? 32 : c ? 12 : 20) * px), white); // 같은 색을 또 눌렀으면 옆의 하얀 틈을 누르려던 것
+};
+const tuck = (b, home, ok) => {
+  const list = pic.sketch ? [] : Gap.of(home).filter((g) => white(g.x, g.y) && ok(g)); if (!list.length) return b;
+  let x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.h; Q.clearRect(0, 0, W, H); Q.drawImage(M.canvas, 0, 0);
+  for (const g of list) { const c = region(g.x, g.y); if (!c || c.size * N > 12000) continue; Q.drawImage(M.canvas, 0, 0); x0 = Math.min(x0, c.x); y0 = Math.min(y0, c.y); x1 = Math.max(x1, c.x + c.w); y1 = Math.max(y1, c.y + c.h); }
+  copy(M, Q, ALL); return { ...b, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+};
 const pour = (x, y, wash) => { // wash: 칸의 색을 지웁니다
-  let b = region(x, y); if (!b) return; if (!wash) b = together(b);
+  const to = wash ? null : aim(x, y); if (to) { x = to.x; y = to.y; }
+  let b = region(x, y); if (!b) return; if (!wash) { const home = Gap.cell(b.sx, b.sy), on = new Set(); b = together(b); if (b.n > 1) for (const g of Gap.all()) if (g?.home && !on.has(g.home) && M.getImageData(g.at % W, g.at / W | 0, 1, 1).data[3]) on.add(g.home); b = tuck(b, home, () => true); for (const h of on) if (h !== home?.id) b = tuck(b, { id: h }, () => true); }
   copy(Q, M, b); Q.globalCompositeOperation = 'source-in'; Q.fillStyle = color; Q.fillRect(b.x, b.y, b.w, b.h); Q.globalCompositeOperation = 'source-over';
   if (wash) tone(620, .22, 280); else { Sound.pop(noteOf(), Math.min(1, b.size * 4)); drops(x, y); if (b.n > 1) for (let i = 1; i < Math.min(7, b.n); i++) { const f = Sound.NOTE(noteOf() + i); tone(f, .3, f, .1, .08 + i * .09); } S.fills++; keep(); twinkle(x, y); } $('ring').hidden = true;
   const R = Math.hypot(Math.max(x - b.x, b.x + b.w - x), Math.max(y - b.y, b.y + b.h - y)) + 4, t0 = performance.now(), ms = 260 + R * .22;
@@ -242,7 +256,7 @@ const down = (e) => {
   if (S.lv > 2 && e.pointerType === 'touch' && tool === 'fill') { wait = { id: e.pointerId, a, x: e.clientX, y: e.clientY }; return; }
   if (act) return;
   if (tool === 'fill') { held(e, 'fill'); return pour(a.x, a.y); }
-  let mask = false, seed = {}; if (tool === 'brush' && !pic.sketch) { const b = region(a.x, a.y); if (!b) return; mask = true; seed = { sx: b.sx * .75, sy: b.sy * .75 }; }
+  let mask = false, seed = {}; if (tool === 'brush' && !pic.sketch) { const to = Gap.cell(a.x, a.y) ? null : aim(a.x, a.y), b = to ? region(to.x, to.y) : region(a.x, a.y); if (!b) return; mask = true; seed = { sx: b.sx * .75, sy: b.sy * .75, home: Gap.cell(b.sx, b.sy), to: aim(a.x, a.y) }; }
   held(e, tool); act = { id: e.pointerId, pen: e.pointerType === 'pen', tool, r, mask, ...seed, x0: W, y0: H, x1: 0, y1: 0, len: 0 };
   a.w = wide(e); act.start = act.last = a; try { paper.setPointerCapture(e.pointerId); } catch {}
   $('ring').hidden = true; if (tool === 'erase') { act.tap = true; Sound.rubStart(tool); return; } // 톡 누르면 칸 전체, 문지르면 지나간 곳만
@@ -265,6 +279,11 @@ const up = (e) => {
   const k = act; act = null; Sound.rubStop(); if (k.tap) {
     if (e?.type !== 'pointerup') return; const { x, y } = k.start, i = Math.min(H - 1, Math.max(0, Math.round(y))) * W + Math.min(W - 1, Math.max(0, Math.round(x)));
     if (!pic.sketch || (raw[i * 4 + 3] > 60 && !bar[i])) return pour(x, y, true); act = k; seg(k.start, k.start); act = null; // 스케치북의 연필 선은 톡 누른 자리만 지웁니다
+  }
+  // 붓이 작은 칸에서 시작했거나 틈새 옆까지 칠했으면 그 작은 칸은 한 번에 채웁니다.
+  if (k.mask && !pic.sketch) {
+    const w = SIZES.brush[size], list = Gap.of(k.home).filter((g) => white(g.x, g.y) && g.pts.some((i) => P.getImageData(i % W, i / W | 0, 1, 1).data[3] > 60)); if (k.home?.px && k.home.r < w / 2) list.push(k.home); if (k.to && k.len < 24) list.push(k.to);
+    for (const g of new Set(list)) { const b = region(g.x, g.y); if (!b || b.size * N > 12000) continue; copy(Q, M, b); Q.globalCompositeOperation = 'source-in'; Q.fillStyle = color; Q.fillRect(b.x, b.y, b.w, b.h); Q.globalCompositeOperation = 'source-over'; P.drawImage(Q.canvas, b.x, b.y, b.w, b.h, b.x, b.y, b.w, b.h); k.x0 = Math.min(k.x0, b.x); k.y0 = Math.min(k.y0, b.y); k.x1 = Math.max(k.x1, b.x + b.w); k.y1 = Math.max(k.y1, b.y + b.h); }
   }
   commit(box(k.x0, k.y0, k.x1, k.y1), k.tool !== 'brush'); if (e?.type === 'pointerup' && k.friend && k.len > 70) answer(k.friend);
 };
@@ -383,7 +402,7 @@ const openPic = async (id) => {
   fit();
   L.putImageData(im, 0, 0); Q.clearRect(0, 0, W, H);
   if (w?.p) { try { const [a, b] = await Promise.all([fromBlob(w.p), fromBlob(w.k)]); if (t !== token) return; P.drawImage(a, 0, 0); B.drawImage(b, 0, 0); } catch {} }
-  copy(bP, P, ALL); copy(bB, B, ALL); rebar(ALL); findSpots(); $('done').classList.remove('beat'); awake = {}; told = false; wake(true); full(true);
+  copy(bP, P, ALL); copy(bB, B, ALL); rebar(ALL); findSpots(); if (!cur.sketch) Gap.open( /* 조각보의 세모는 일부러 나눈 조각이라 따로 칠합니다 */ lineBar, W, H, (x, y) => React1.who(x * .75, y * .75), cur.id === 'jogakbo' ? 0 : cur.small || SMALL); $('done').classList.remove('beat'); awake = {}; told = false; wake(true); full(true);
   work = w ? { acts: w.acts, used: { ...w.used }, counted: w.counted, pr: w.pr } : fresh();
   tool = cur.sketch ? 'brush' : cur.open && learned() > 2 ? 'pencil' : learned() === 1 ? 'fill' : tool === 'erase' ? 'fill' : tool; if (S.pend && !cur.sketch) { tool = S.pend; delete S.pend; keep(); }
   setZoom(1, 0, 0); picking = false; if (S.lv < 3 && soft) { soft = false; pots(); base = color = COLORS[0][1]; } say(easy() ? tr('아무 데나 톡! 눌러 보세요.') : tr(cur.ask) || tr(TIP[tool])); ui();
