@@ -12,7 +12,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="로로 색칠">
 <meta name="theme-color" content="#ffd02e">
-<meta name="robots" content="noindex"><link rel="stylesheet" href="habit.css">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="mix.css"><link rel="stylesheet" href="habit.css">
 </head><body>
 <script>if(!window.HTMLDialogElement||!HTMLDialogElement.prototype.showModal)document.write('<p style="padding:24px;font-size:20px">This iPad needs iPadOS 15.4 or later. Please update it in Settings.<br>이 기기는 iPadOS 15.4 이상이 필요해요. 설정에서 업데이트해 주세요.</p>')</script>
 <main id="home">
@@ -26,6 +27,7 @@
       </div></div>
   </section>
   <section class="kinds"><div class="chips" id="chips"></div></section>
+  <section class="book mixes" id="mixes"><h2>그림책</h2><div class="grid" id="mixPics"></div><div class="leaf"><button class="ic" id="mixPrev" aria-label="앞 쪽"></button><span id="mixNo"></span><button class="ic" id="mixNext" aria-label="다음 쪽"></button></div></section>
   <section class="book" id="book" hidden><h2>내 스케치북</h2><div class="grid" id="pages"></div><button class="ic down" id="allPages" hidden></button></section>
   <section class="shelf">
     <h2>내 실력에 맞는 그림</h2><div class="grid" id="full"></div><button class="ic down" id="moreFull" hidden></button>
@@ -53,5 +55,5 @@
   <div class="row left"><button class="pill soft" id="lang"></button><button class="pill soft" id="big" aria-pressed="false">큰 글씨로</button><button class="pill soft" id="bgm" aria-pressed="true">배경 음악</button></div>
   <p>“배우는 중이에요”에서 쓰는 도구</p><div class="seg" id="seg"></div>
   <div class="row"><button class="pill" id="adultOk">닫기</button></div></dialog>
-<script src="lang.js"></script><script src="art.js"></script><script src="art2.js"></script><script src="story.js"></script><script src="sound.js"></script><script src="react.js"></script><script src="live.js"></script><script src="play.js"></script><script src="voices.js"></script><script src="music.js"></script><script src="habit.js"></script><script src="app.js"></script><script src="web.js"></script>
+<script src="lang.js"></script><script src="art.js"></script><script src="art2.js"></script><script src="story.js"></script><script src="mix.js"></script><script src="mix-play.js"></script><script src="mix-make.js"></script><script src="mix-index.js"></script><script src="mix-book.js"></script><script src="sound.js"></script><script src="react.js"></script><script src="live.js"></script><script src="play.js"></script><script src="voices.js"></script><script src="music.js"></script><script src="habit.js"></script><script src="app.js"></script><script src="web.js"></script>
 </body></html>

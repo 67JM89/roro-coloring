@@ -23,10 +23,18 @@ const React1 = (() => {
   };
   const leaves = (r) => [...r.querySelectorAll('path,ellipse,rect')].filter((e) => !e.closest('clipPath'));
   // 누른 곳에서 가장 위에 있는 친구(또는 귀, 날개 같은 부분)
-  const find = (x, y) => {
+  const leaf = (x, y) => {
     if (!root) return null; const all = leaves(root), pt = root.createSVGPoint();
-    for (let i = all.length - 1; i >= 0; i--) { const e = all[i]; if (e.getAttribute('fill') === 'none' || e.closest('[stroke=none]')?.querySelector(`[fill="${K}"]`)) continue; const m = e.getCTM(); if (!m) continue; pt.x = x; pt.y = y; const q = pt.matrixTransform(m.inverse()); let hit = false; try { hit = e.isPointInFill(q); } catch {} if (hit) return e.closest('[data-p]') || e.closest('[data-l]'); }
+    for (let i = all.length - 1; i >= 0; i--) { const e = all[i]; if (e.getAttribute('fill') === 'none' || e.closest('[stroke=none]')?.querySelector(`[fill="${K}"]`)) continue; const m = e.getCTM(); if (!m) continue; pt.x = x; pt.y = y; const q = pt.matrixTransform(m.inverse()); let hit = false; try { hit = e.isPointInFill(q); } catch {} if (hit) return e; }
     return null;
+  };
+  const find = (x, y) => { const e = leaf(x, y); return e && (e.closest('[data-p]') || e.closest('[data-l]')); };
+  // 짝 칸: 누른 칸과 생김새가 같은 칸들(깃털, 꽃잎)에서 같은 자리의 점을 가까운 순서로 돌려줍니다.
+  const kin = (x, y) => {
+    const e = leaf(x, y), L = e?.closest('[data-l]'); if (!L) return []; const pt = root.createSVGPoint(), b = e.getBBox(), turns = (d) => (d.getAttribute('d') || '').replace(/[^a-z]/gi, ''), near = (p, q) => Math.abs(p - q) <= Math.max(1, p * .04);
+    pt.x = x; pt.y = y; const q = pt.matrixTransform(e.getCTM().inverse()), u = (q.x - b.x) / b.width, v = (q.y - b.y) / b.height, out = [];
+    for (const k of leaves(L)) { if (k === e || k.tagName !== e.tagName || k.getAttribute('fill') !== e.getAttribute('fill') || turns(k) !== turns(e)) continue; const c = k.getBBox(); if (!near(b.width, c.width) || !near(b.height, c.height)) continue; pt.x = c.x + u * c.width; pt.y = c.y + v * c.height; const r = pt.matrixTransform(k.getCTM()); if (r.x > 0 && r.y > 0 && r.x < W && r.y < H && leaf(r.x, r.y) === k) out.push([r.x, r.y]); }
+    return out.sort((m, n) => Math.hypot(m[0] - x, m[1] - y) - Math.hypot(n[0] - x, n[1] - y));
   };
   const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -84,5 +92,5 @@ const React1 = (() => {
   };
   const callOf = (el) => { const L = pic.L[+el.closest('[data-l]').dataset.l], b = BY[L[0]]; return el.dataset.p || (pic.call && pic.blink?.[L[0]] ? pic.call : b ? b[1] || b[0] : 'boing'); };
   const layerOf = (el) => +el.closest('[data-l]').dataset.l;
-  return { open, find, prepare, play, stop, callOf, layerOf };
+  return { open, find, kin, prepare, play, stop, callOf, layerOf };
 })();

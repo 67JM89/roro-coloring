@@ -1,0 +1,7 @@
+/* 그림책: 여덟 장씩 넘겨 봅니다 */
+.mixes #mixPics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.leaf{display:flex;justify-content:center;align-items:center;gap:26px;margin-top:18px;font-size:24px}
+.leaf .ic{width:76px;height:76px;border-radius:50%;background:#ffd02e}.leaf .ic svg{width:42px;height:42px}
+.leaf span{min-width:64px;text-align:center;opacity:.6}
+@media(max-width:760px){.mixes #mixPics{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.leaf .ic{width:64px;height:64px}}
+.card img{object-fit:cover}

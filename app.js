@@ -181,10 +181,18 @@ const answer = (el, ring) => {
   if (!el || calm || !pic) return; const n = React1.layerOf(el); if ((awake.moon && pic.moon.layer === n) || (awake.town && pic.town.layer === n)) return;
   if (!$('done').classList.contains('beat')) Sound.call(React1.callOf(el), ring ? .05 : 0); React1.play(el, $('cr'), [P.canvas, B.canvas, L.canvas], raw, S.lv === 4);
 };
+// 깃털이나 꽃잎처럼 작은 칸은 하나만 톡 해도 생김새가 같은 하얀 칸이 함께 칠해집니다. 이미 칠한 칸을 누르면 그 칸만 바뀝니다.
+const together = (b) => {
+  const seen = (x, y) => bP.getImageData(Math.round(x), Math.round(y), 1, 1).data[3] > 60; if (pic.sketch || b.size > (pic.lv === 4 ? .012 : .0022) || seen(b.sx, b.sy)) return b;
+  const pals = React1.kin(b.sx * .75, b.sy * .75).slice(0, 40); if (pals.length < 3) return b;
+  let x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.h, n = 1; Q.clearRect(0, 0, W, H); Q.drawImage(M.canvas, 0, 0);
+  for (const [x, y] of pals) { if (seen(x / .75, y / .75)) continue; const c = region(x / .75, y / .75); if (!c || c.size > b.size * 2.5 || c.size < b.size * .3) continue; Q.drawImage(M.canvas, 0, 0); n++; x0 = Math.min(x0, c.x); y0 = Math.min(y0, c.y); x1 = Math.max(x1, c.x + c.w); y1 = Math.max(y1, c.y + c.h); }
+  copy(M, Q, ALL); return { ...b, x: x0, y: y0, w: x1 - x0, h: y1 - y0, n };
+};
 const pour = (x, y, wash) => { // wash: 칸의 색을 지웁니다
-  const b = region(x, y); if (!b) return;
+  let b = region(x, y); if (!b) return; if (!wash) b = together(b);
   copy(Q, M, b); Q.globalCompositeOperation = 'source-in'; Q.fillStyle = color; Q.fillRect(b.x, b.y, b.w, b.h); Q.globalCompositeOperation = 'source-over';
-  if (wash) tone(620, .22, 280); else { Sound.pop(noteOf(), Math.min(1, b.size * 4)); drops(x, y); S.fills++; keep(); twinkle(x, y); } $('ring').hidden = true;
+  if (wash) tone(620, .22, 280); else { Sound.pop(noteOf(), Math.min(1, b.size * 4)); drops(x, y); if (b.n > 1) for (let i = 1; i < Math.min(7, b.n); i++) { const f = Sound.NOTE(noteOf() + i); tone(f, .3, f, .1, .08 + i * .09); } S.fills++; keep(); twinkle(x, y); } $('ring').hidden = true;
   const R = Math.hypot(Math.max(x - b.x, b.x + b.w - x), Math.max(y - b.y, b.y + b.h - y)) + 4, t0 = performance.now(), ms = 260 + R * .22;
   const put = () => { P.globalCompositeOperation = wash ? 'destination-out' : 'source-over'; P.drawImage(Q.canvas, b.x, b.y, b.w, b.h, b.x, b.y, b.w, b.h); P.globalCompositeOperation = 'source-over'; };
   const friend = wash || calm ? null : React1.find(b.sx * .75, b.sy * .75); if (friend) React1.prepare(friend);
@@ -349,7 +357,7 @@ const paint = (c, w, h) => { const x = c.getContext('2d'); x.fillStyle = '#fff';
 let timer = 0, saving = Promise.resolve();
 const dirty = () => { clearTimeout(timer); timer = setTimeout(flush, 600); };
 // 스케치북: 빈 종이는 남기지 않고, 그린 종이만 모아 둡니다.
-const findPic = (id) => PICS.find((x) => x.id === id) || (/^sk-\d+$/.test(id) ? { id, get name() { return Lang.now === 'en' ? `My picture ${id.slice(3)}` : `내 그림 ${id.slice(3)}`; }, sketch: 1, lv: 0, L: [], svg: '', ask: '하얀 종이에 마음대로 그려 보세요!' } : null);
+const findPic = (id) => PICS.find((x) => x.id === id) || Mix.make(id) || (/^sk-\d+$/.test(id) ? { id, get name() { return Lang.now === 'en' ? `My picture ${id.slice(3)}` : `내 그림 ${id.slice(3)}`; }, sketch: 1, lv: 0, L: [], svg: '', ask: '하얀 종이에 마음대로 그려 보세요!' } : null);
 const newPage = () => `sk-${S.sk + 1}`;
 const empty = () => { for (const c of [bP, bB]) { const d = new Uint32Array(c.getImageData(0, 0, W, H).data.buffer); for (let i = 0; i < N; i++) if (d[i] >>> 24 > 8) return false; } return true; };
 const flush = () => {
@@ -387,14 +395,23 @@ const openPic = async (id) => {
 const go = (h) => { if (location.hash.slice(1) === h) route(); else location.hash = h; };
 const route = () => { const id = location.hash.replace(/^#pic-/, ''), x = findPic(id); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (pic) { settle(); flush(); } if (x && (!x.open || learned() > 2) && Habit.may(id)) openPic(id); else home(); };
 addEventListener('hashchange', route);
-const nextPic = (but) => { const s = Story.next(S.lv, (id) => mem[id]?.counted, but); if (s) return s; const ok = PICS.filter((x) => x.lv === S.lv && x.id !== but && (!x.open || learned() > 2)); return ok.find((x) => !mem[x.id]?.counted) || ok[Math.floor(Math.random() * ok.length)]; };
+const nextPic = (but) => { const s = Story.next(S.lv, (id) => mem[id]?.counted, but); if (s) return s; const ok = PICS.filter((x) => x.lv === S.lv && x.id !== but && (!x.open || learned() > 2)); const a = ok.find((x) => !mem[x.id]?.counted), b = Mix.next(S.lv, (id) => mem[id]?.counted, but); return (a && (!b || (S.won[S.lv] || 0) % 2 === 0) ? a : b) || ok[Math.floor(Math.random() * ok.length)]; }; // 손으로 그린 그림과 그림책의 그림을 번갈아
 const home = async () => {
   const t = ++token; try { speechSynthesis.cancel(); } catch {}
-  React1.stop(); $('studio').hidden = true; $('home').hidden = false; pic = work = null; document.body.classList.remove('sketch'); if (Habit.over()) Habit.draw(); await saving; await Promise.all([...PICS.map((x) => x.id), ...S.pages].map(getWork)); if (t !== token) return; draw();
+  React1.stop(); $('studio').hidden = true; $('home').hidden = false; pic = work = null; document.body.classList.remove('sketch'); if (Habit.over()) Habit.draw(); await saving; await Promise.all([...PICS.map((x) => x.id), ...S.pages, ...await mixed()].map(getWork)); if (t !== token) return; draw();
 };
+const mixed = async () => ((await store('readonly', (s) => s.getAllKeys())) || []).filter((k) => /^mx-/.test(k)); // 그림책에서 칠한 그림
 const src = (x) => mem[x.id]?.thumb || uri(wrap(x.svg));
 const card = (x) => { const lock = x.open && learned() < 3; return `<button class="card ${lock ? 'lock' : ''}" data-id="${x.id}" ${lock ? 'aria-disabled="true"' : ''}><span class="f"><img alt="" src="${src(x)}">${lock ? T.pencil[1] : mem[x.id]?.counted ? starI : ''}</span>${tr(x.name)}</button>`; };
 let allPages = false;
+// 그림책 넘기기. 보던 쪽은 S.bp에 적어 둡니다. 한 쪽을 다 칠하면 다음에 열 때 다음 쪽이 나옵니다.
+const mixes = (go = 0) => {
+  const name = theme ? THEMES[theme][0] : '', key = S.lv + name; S.bp = S.bp || {}; let q = Mix.page(S.lv, name, (S.bp[key] || 0) + go);
+  for (let i = 0; !go && i < q.pages && q.list.length && q.list.every((x) => mem[x.id]?.counted); i++) q = Mix.page(S.lv, name, q.n + 1); S.bp[key] = q.n; if (go) keep();
+  $('mixPics').innerHTML = q.list.map(card).join(''); $('mixNo').textContent = q.n + 1; $('mixes').hidden = !q.list.length; $('mixPrev').parentNode.hidden = q.pages < 2;
+};
+$('mixPrev').innerHTML = svgI('<path d="M24 7 L11 20 L24 33"/>'); $('mixNext').innerHTML = svgI('<path d="M16 7 L29 20 L16 33"/>');
+$('mixPrev').onclick = () => { tone(440, .08); mixes(-1); }; $('mixNext').onclick = () => { tone(520, .08); mixes(1); };
 // 그림이 많아서 주제로 골라 봅니다. 주제를 안 고르면 조금씩만 보여 줍니다.
 const THEMES = [['모두', ''], ['동물', 'bunny hero bus dream magic duck balloon butterfly owl snail chick elephant ladybug penguin lion pig frog puppy panda fox unicorn giraffe monkey koala hedgehog peacock'], ['바다', 'sea fish whale turtle boat crab jellyfish dolphin lighthouse seaturtle koi'], ['공룡', 'dino longneck tricera'], ['탈것', 'rocket bus car boat train firetruck helicopter hotair digger'], ['음식', 'icecream apple cupcake cake fruit'], ['집과 풍경', 'hanok mushroom castle lighthouse treehouse farm windmill ferris snowman xmas smile'], ['꽃과 무늬', 'mandala butterfly peony jogakbo snowflake heart sunflower peacock koi']];
 // 주제 그림: 도안에서 한 친구만 꺼내 색을 입힙니다.
@@ -413,14 +430,14 @@ const draw = () => {
   const ids = THEMES[theme][1].split(' '), fits = (x) => !theme || ids.includes(x.id), opens = PICS.filter((x) => x.open && fits(x));
   $('chips').innerHTML = THEMES.map(([n], i) => `<button data-i="${i}" aria-pressed="${i === theme}"><i>${KIND[i]}</i><span>${tr(n)}</span></button>`).join('');
   shelf('full', PICS.filter((x) => x.lv === S.lv && !x.open && fits(x))); $('open').innerHTML = opens.map(card).join(''); shelf('rest', PICS.filter((x) => x.lv !== S.lv && !x.open && fits(x))); $('openBox').hidden = S.lv === 1 || !opens.length;
-  const all = S.pages.slice().reverse(), some = allPages ? all : all.slice(0, 5);
+  mixes(); const all = S.pages.slice().reverse(), some = allPages ? all : all.slice(0, 5);
   $('pages').innerHTML = `<button class="card new" data-id="new"><span class="f"><i>${T.brush[1]}</i></span>${tr('새 종이')}</button>` + some.map((id) => card(findPic(id))).join(''); $('allPages').hidden = all.length <= 5; more($('allPages'), !allPages, all.length); $('book').hidden = !all.length || !!theme;
   $('big').setAttribute('aria-pressed', S.big); $('big').textContent = S.big ? tr('보통 글씨로') : tr('큰 글씨로');
   Habit.draw();
 };
 $('home').addEventListener('click', (e) => { const b = e.target.closest('.card[data-id]'); if (!b) return; const x = findPic(b.dataset.id === 'new' ? newPage() : b.dataset.id); if (x.open && learned() < 3) { tone(240, .15, 180); toast(tr('연필을 만나면 열려요!')); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; } tone(520, .12, 700); go('pic-' + x.id); });
 $('start').onclick = () => { tone(520, .12, 700); go('pic-' + $('start').dataset.id); };
-$('surprise').onclick = () => { const a = PICS.filter((x) => !x.open && x.lv <= Math.max(2, S.lv)), b = a.filter((x) => !mem[x.id]?.acts), c = b.length ? b : a; cheer(); go('pic-' + c[Math.floor(Math.random() * c.length)].id); };
+$('surprise').onclick = () => { if (Math.random() < .75) { const m = [1, 2, 3].filter((n) => n <= Math.max(2, S.lv)).flatMap((n) => Mix.BOOKS[n]).filter((id) => !mem[id]); if (m.length) { cheer(); return go('pic-' + m[Math.floor(Math.random() * m.length)]); } } const a = PICS.filter((x) => !x.open && x.lv <= Math.max(2, S.lv)), b = a.filter((x) => !mem[x.id]?.acts), c = b.length ? b : a; cheer(); go('pic-' + c[Math.floor(Math.random() * c.length)].id); };
 $('sketchGo').onclick = () => { tone(520, .12, 700); go('pic-' + newPage()); };
 $('chips').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; theme = +b.dataset.i; tone(480, .08); draw(); };
 for (const [b, k] of [['moreFull', 'full'], ['moreRest', 'rest']]) $(b).onclick = () => { open2[k] = !open2[k]; draw(); };
@@ -434,7 +451,7 @@ $('lang').onclick = () => { S.lang = S.lang === 'en' ? 'ko' : 'en'; keep(); tone
 $('big').onclick = () => { S.big = !S.big; keep(); draw(); };
 
 /* ---------- 완성과 새 도구 만나기 ---------- */
-let gift = null, dl = null, still = null;
+let gift = null, dl = null, still = null, playNo = 0;
 const confetti = () => { if (calm) return; for (let i = 0; i < 36; i++) { const b = document.createElement('i'); b.className = 'bit'; b.style.cssText = `left:${Math.random() * 100}%;background:${COLORS[i % 11][1]};animation-delay:${Math.random() * .8}s`; $('fin').append(b); setTimeout(() => b.remove(), 3600); } };
 const nudge = (el) => { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); };
 $('done').onclick = () => {
@@ -451,7 +468,9 @@ $('done').onclick = () => {
     keep(); dirty();
   }
   flush(); still = document.createElement('canvas'); still.width = 1200; still.height = 900; paint(still, 1200, 900); $('shot').getContext('2d').drawImage(still, 0, 0);
-  if (!calm) Play.start($('shot'), pic, P.canvas, B.canvas, still, awake, (asleep) => { if (!$('fin').open) return Play.stop(); cheer(); confetti(); if (asleep) $('finP').textContent = tr('하얀 친구들은 아직 자고 있어요. 칠해 주면 깨어나요!'); }).catch(() => {});
+  // 저장을 먼저 끝내고 움직입니다. 움직임이 바쁘면 브라우저가 저장을 몇 초씩 미뤄서, 그때 닫으면 칠한 것이 사라집니다.
+  const cur = pic, run = ++playNo;
+  if (!calm) Promise.race([saving, new Promise((ok) => setTimeout(ok, 1500))]).then(() => run === playNo && pic === cur && $('fin').open && Play.start($('shot'), pic, P.canvas, B.canvas, still, awake, (asleep) => { if (!$('fin').open) return Play.stop(); cheer(); confetti(); if (asleep) $('finP').textContent = tr('하얀 친구들은 아직 자고 있어요. 칠해 주면 깨어나요!'); })).catch(() => {});
   $('finT').textContent = mine ? tr('내 그림이 살아났어요!') : pic.open ? tr('상상이 살아났어요!') : tr('그림이 살아났어요!');
   $('finP').className = 'sr'; $('finP').textContent = mine ? tr('세상에 하나뿐인 그림이에요.') : pic.open ? tr('로로 혼자서는 못 그릴 그림이에요.') : S.lv === 2 && S.stage === 2 && !gift && !work.used.brush ? tr('다음엔 붓으로도 칠해 볼까요?') : tr('이 색은 당신만 고를 수 있어요.');
   label('more', mine ? tr('더 그릴래요') : tr('더 칠할래요')); label('again', mine ? tr('새 종이에 그릴래요') : tr('새로 칠할래요')); $('go').hidden = !!mine;
@@ -502,6 +521,7 @@ $('adultOk').onclick = () => $('adult').close();
 // 오래된 태블릿에서도 종이가 4:3을 지키도록 크기를 직접 잽니다.
 const fit = () => { const h = $('paper').parentNode, w = Math.min(h.clientWidth, h.clientHeight * 4 / 3); if (w > 0) { $('paper').style.width = w + 'px'; $('paper').style.height = w * .75 + 'px'; } };
 if (window.ResizeObserver) new ResizeObserver(fit).observe($('paper').parentNode); else { addEventListener('resize', fit); $('studio').addEventListener('click', () => setTimeout(fit)); }
+mixed().then((a) => a.forEach(getWork)); // 바로 그림으로 들어와도 칠한 그림을 압니다
 Habit.init({ go: (id) => go('pic-' + id), draw: () => draw(), src: (id) => src(findPic(id)), name: (id) => tr(findPic(id).name), brush: T.brush[1] });
 setLang(); draw(); route();
 }
