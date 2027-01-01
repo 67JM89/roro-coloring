@@ -1,6 +1,6 @@
 // 하루 그림 수: 정한 만큼만 새 그림을 열고, 다 칠하면 버니와 함께 잠듭니다. 어른이 설정에서 바꿉니다.
 // 시작한 그림은 끝까지 칠할 수 있습니다. 시간으로 끊지 않고, 미리 경고하지 않고, 연속 출석이나 보상도 두지 않습니다.
-Object.assign(EN, { '내일 또 만나요!': 'See you tomorrow!', '오늘의 그림': "Today's pictures", '하루 그림 수': 'Pictures a day', '제한 없음': 'No limit', '설정': 'Settings', '오늘 한 장 더': 'One more today' });
+Object.assign(EN, { '다 했어요!': 'All Done!', '내일 또 만나요!': 'See you tomorrow!', '오늘의 그림': "Today's pictures", '하루 그림 수': 'Pictures a day', '제한 없음': 'No limit', '설정': 'Settings', '오늘 한 장 더': 'One more today' });
 const Habit = (() => {
   const BASE = 3, MAX = 5, KEY = 'roro-habit', $ = (id) => document.getElementById(id);
   // n: 하루 장수(0은 제한 없음), more: 어른이 오늘만 더 준 장수, got: 오늘 시작한 그림 [{ id, done, fin }] (fin: 한 번이라도 완성함)
@@ -31,20 +31,23 @@ const Habit = (() => {
 
   const DAY = `<svg viewBox="-215 -240 430 650" fill="#fff" stroke="${K}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${roro(RORO)}</svg>`; // 아직 칠하던 그림이 있으면 깨어 기다립니다
 
+  const WAVE = DAY.replace(roro(RORO), roro(RORO, '1')).replace('-215 -240 430 650', '-330 -300 660 700'); // 손 흔들며 인사
+
   /* ---------- 화면 ---------- */
   const night = document.createElement('section'), pages = document.createElement('div'), show = document.createElement('dialog');
   night.id = 'night'; night.hidden = true; pages.className = 'pagesLeft'; pages.hidden = true; show.id = 'show'; document.body.append(show);
   show.innerHTML = '<button><img alt=""></button>'; show.onclick = () => show.close();
   night.onclick = (e) => { if (e.target.closest('[data-gear]')) return $('toGate').click(); const b = e.target.closest('[data-id]'); if (!b) return; if (open(b.dataset.id)) { Sound.tone(520, .12, 700); return app.go(b.dataset.id); } Sound.tone(392, .5, 392, .08); show.querySelector('img').src = b.querySelector('img').src; show.showModal(); };
   const lull = () => [659, 587, 523, 392, 440, 523].forEach((f, i) => Sound.tone(f, 1, f, .07, i * .42));
-  let hush = 0;
+  let hush = 0, bye = 0, nod = 0; // bye: 이때까지 깨어서 인사하고, 그다음 잠듭니다
   const draw = () => {
     if (!app) return; const rest = over(), sleep = asleep();
     document.body.classList.toggle('rested', rest); document.body.classList.toggle('slept', sleep); night.hidden = !rest; night.classList.toggle('sleep', sleep);
     pages.hidden = rest || !H.n; const all = H.n + H.more;
     if (!pages.hidden) { pages.innerHTML = Array.from({ length: all }, (_, i) => PAGE(i >= H.got.length)).join(''); pages.setAttribute('role', 'img'); pages.setAttribute('aria-label', `${tr('오늘의 그림')} ${H.got.length}/${all}`); }
+    if (!sleep) bye = 0; else if (!bye && !$('home').hidden) { bye = Date.now() + 6000; clearTimeout(nod); nod = setTimeout(() => { const s = night.querySelector('.bed>svg'); if (s && asleep()) s.outerHTML = NIGHT; }, 6000); }
     if (rest) { const seen = new Set(), list = H.got.slice().sort((a, b) => a.done - b.done).filter((g) => !seen.has(g.id) && seen.add(g.id)); // 칠하던 그림을 앞에
-      night.innerHTML = `<div class="bed">${sleep ? NIGHT : DAY}${sleep ? `<h1>${tr('내일 또 만나요!')}</h1>` : ''}</div><div class="mine">${list.map((g) => `<button data-id="${g.id}" class="${g.done ? '' : 'on'}" aria-label="${app.name(g.id)}"><img alt="" src="${app.src(g.id)}">${g.done ? '' : app.brush}</button>`).join('')}</div><button class="ic" data-gear="1" aria-label="${tr('설정')}">${GEAR}</button>`; }
+      night.innerHTML = `<div class="bed">${!sleep ? DAY : Date.now() < bye ? WAVE : NIGHT}${sleep ? `<h1 class="bubble"><b>${tr('다 했어요!')}</b><span>${tr('내일 또 만나요!')}</span></h1>` : ''}</div><div class="mine">${list.map((g) => `<button data-id="${g.id}" class="${g.done ? '' : 'on'}" aria-label="${app.name(g.id)}"><img alt="" src="${app.src(g.id)}">${g.done ? '' : app.brush}</button>`).join('')}</div><button class="ic" data-gear="1" aria-label="${tr('설정')}">${GEAR}</button>`; }
     const band = typeof Music !== 'undefined'; if (band && !(sleep && sung)) { clearTimeout(hush); Music.mood(sleep ? 'lullaby' : null); if (sleep) hush = setTimeout(() => Music.mood('quiet'), 84e3); } // 다 놀면 자장가를 한 번 들려주고 조용해집니다
     if (sleep && !sung && !$('home').hidden) { sung = true; if (!band || !Music.state().on) lull(); }
     settings();
