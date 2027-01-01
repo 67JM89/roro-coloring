@@ -10,8 +10,7 @@
 #night .mine{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
 #night .mine button{position:relative;width:min(27vw,210px);border-radius:20px;border:6px solid #b99af0;background:#fff;overflow:hidden}
 #night .mine img{display:block;width:100%;aspect-ratio:4/3}
-#night:not(.sleep) .bed>svg{width:min(40vw,26vh)}#night:not(.sleep) .mine button{width:min(40vw,300px)}#night .mine .on{border-color:#ff5a4f}
-#night .mine .on svg{position:absolute;right:6px;bottom:6px;width:34%;height:auto;--c:#ff5a4f}
+
 #show{background:none;padding:0;width:min(900px,calc(100vw - 28px),calc((100vh - 60px)*1.33))}#show button{display:block;width:100%}#show img{display:block;width:100%;border-radius:24px;border:10px solid #ffd02e;background:#fff}
 #habitSet{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#habitSet .seg{flex:1 1 300px;grid-template-columns:auto repeat(6,minmax(0,1fr));align-items:center}#habitSet svg{width:44px;height:36px;display:block}#habitSet .pill{display:flex;align-items:center;gap:8px;padding:0 20px}
 #night .ic{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;background:#ffffff40}
@@ -21,3 +20,15 @@
 #night .bubble b{font-weight:400;font-size:1.45em;color:#ff5a4f}
 #night .bubble::before{content:"";position:absolute;left:-26px;top:55%;border:16px solid transparent;border-right:28px solid #fff;border-left:0}
 @media(max-aspect-ratio:1/1){#night.sleep .bed{flex-direction:column-reverse;gap:26px}#night .bubble{margin:0;font-size:clamp(24px,5.4vw,44px)}#night .bubble::before{left:50%;top:auto;bottom:-26px;margin-left:-16px;border:16px solid transparent;border-top:28px solid #fff;border-bottom:0}}
+/* 오늘 장수를 다 썼고 칠하던 그림이 남은 첫 화면: 위아래 메뉴는 그대로, 가운데는 마저 칠할 그림만 */
+.waiting #chips,.waiting #sketchGo,.waiting #tail,.waiting:not(.inMine) #feed,.waiting.inMine #night{display:none!important}
+#scroll>#night{display:block;padding-block:20px 10px;color:#2a1a4a;min-height:100%}
+#night .todo{display:grid;gap:26px;justify-content:center;align-items:end;grid-template-columns:minmax(0,640px)}#night .todo.n2{grid-template-columns:repeat(2,minmax(0,520px))}#night .todo.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#night .todo button{position:relative;display:block;width:100%;transition:transform .12s}#night .todo button:active{transform:scale(.97)}
+#night .todo button>svg:first-child{display:block;width:42%;max-width:190px;margin:0 auto -14px}
+#night .pic{display:block;position:relative;border-radius:28px;border:9px solid #ffc21a;overflow:hidden;background:#fff}#night .pic img{display:block;width:100%;aspect-ratio:4/3}
+#night .box{display:block;position:relative}#night .paws{position:absolute;z-index:1;top:4px;left:0;right:0;margin:0 auto;width:42%;max-width:190px;transform:translateY(-50%)}
+#night .dab{position:absolute;right:9%;bottom:12%;width:26%;--c:#ff5a4f;animation:dab 2.2s ease-in-out infinite}#night .dab svg{display:block;width:100%;height:auto}
+@keyframes dab{0%,100%{transform:none}20%{transform:translate(-45%,-14%) rotate(-10deg)}40%{transform:translate(-8%,-34%)}60%{transform:translate(-60%,-48%) rotate(-10deg)}80%{transform:translate(-20%,-20%)}}
+#scroll>#night .mine{margin-top:30px}#scroll>#night .mine button{width:min(28vw,190px)}#scroll>#night .mine svg{position:absolute;right:4px;bottom:4px;width:32%;height:auto}
+@media(max-aspect-ratio:1/1){#night .todo.n2,#night .todo.n3{grid-template-columns:minmax(0,max(300px,37vh))}}

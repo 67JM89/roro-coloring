@@ -419,7 +419,7 @@ const go = (h) => {
 // 뒤로 가기는 화살표 하나뿐이고, 언제나 아까 보던 그림들로 돌아갑니다.
 const back = () => go('');
 const BACK = `<svg viewBox="0 0 100 72" stroke="#2a1a4a" stroke-width="5" stroke-linejoin="round" aria-hidden="true"><path d="M5 36 L43 5 V23 H94 V49 H43 V67Z" fill="#fff"/></svg>`; $('back').innerHTML = BACK;
-const route = () => { const id = location.hash.replace(/^#pic-/, ''), x = findPic(id); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (pic) { settle(); flush(); } if (x && (!x.open || learned() > 2) && Habit.may(id)) openPic(id); else home(); };
+const route = () => { const id = location.hash.replace(/^#pic-/, ''), x = findPic(id); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (pic) { settle(); flush(); Habit.leave(pic.id, empty); } if (x && (!x.open || learned() > 2) && Habit.may(id)) openPic(id); else home(); };
 addEventListener('hashchange', route);
 const nextPic = (but) => { const s = Story.next(S.lv, (id) => mem[id]?.counted, but); if (s) return s; const ok = PICS.filter((x) => x.lv === S.lv && x.id !== but && (!x.open || learned() > 2)); const a = ok.find((x) => !mem[x.id]?.counted), b = Mix.next(S.lv, (id) => mem[id]?.counted, but); return (a && (!b || (S.won[S.lv] || 0) % 2 === 0) ? a : b) || ok[Math.floor(Math.random() * ok.length)]; }; // 손으로 그린 그림과 그림책의 그림을 번갈아
 let at = 0; const home = async () => {
@@ -559,7 +559,7 @@ $('adultOk').onclick = () => $('adult').close();
 const fit = () => { const h = $('paper').parentNode, w = Math.min(h.clientWidth, h.clientHeight * 4 / 3); if (w > 0) { $('paper').style.width = w + 'px'; $('paper').style.height = w * .75 + 'px'; } };
 if (window.ResizeObserver) new ResizeObserver(fit).observe($('paper').parentNode); else { addEventListener('resize', fit); $('studio').addEventListener('click', () => setTimeout(fit)); }
 mixed().then((a) => a.forEach(getWork)); // 바로 그림으로 들어와도 칠한 그림을 압니다
-Habit.init({ go: (id) => go('pic-' + id), draw: () => draw(), src: (id) => src(findPic(id)), name: (id) => tr(findPic(id).name), brush: T.brush[1] });
+Habit.init({ go: (id) => go('pic-' + id), draw: () => draw(), src: (id) => src(findPic(id)), name: (id) => tr(findPic(id).name), brush: T.brush[1], pr: (id) => mem[id]?.pr ?? .4 });
 $('mute').before(document.querySelector('.pagesLeft'));
 setLang(); draw(); route();
 }
