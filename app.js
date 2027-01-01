@@ -58,8 +58,9 @@ const roroFace = `<svg viewBox="-215 -245 430 385" fill="#fff" stroke="${K}" str
 const starI = `<svg viewBox="-60 -60 120 120" fill="#ffd02e" stroke="#2a1a4a" stroke-width="9" stroke-linejoin="round">${star(0, 0, 50)}</svg>`;
 
 /* ---------- 저장 (이 기기 안에만) ---------- */
-let S = { vol: 1, lv: 2, big: false, won: {}, stage: 1, c1: 0, c2: 0, sound: true, fills: 0, sk: 0, pages: [], lang: 'en' };
+let S = { vol: 0, lv: 2, big: false, won: {}, stage: 1, c1: 0, c2: 0, sound: true, fills: 0, sk: 0, pages: [], lang: 'en' };
 try { S = { ...S, ...JSON.parse(localStorage.getItem('roro') || '{}') }; } catch {}
+if (!S.soft) { S.vol = 0; S.soft = 1; try { localStorage.setItem('roro', JSON.stringify(S)); } catch {} } // 쓰던 기기도 한 번은 가장 작은 소리로 시작합니다. 그 뒤에 바꾼 크기는 기억합니다.
 const easy = () => S.lv === 1 && !pic?.sketch; // 아무 데나 톡 (스케치북에서는 모든 도구를 씁니다)
 const learned = () => pic?.sketch ? 3 : S.lv === 1 ? 1 : S.lv === 2 ? S.stage : 3; // 지금 쓸 수 있는 도구 단계
 const keep = () => { try { localStorage.setItem('roro', JSON.stringify(S)); } catch {} };
