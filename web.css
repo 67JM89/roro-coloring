@@ -1,0 +1,3 @@
+@font-face{font-family:Jua;src:url(Jua-Regular.woff2) format("woff2");font-display:swap}
+#a2hs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:max(14px,env(safe-area-inset-top)) 16px 0;padding:14px 20px;border-radius:18px;background:#fff;color:#2a1a4a}
+#a2hs b{flex:1 0 100%;font-weight:400;font-size:22px}#a2hs p{flex:1 1 260px;margin:0}
