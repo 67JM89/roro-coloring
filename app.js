@@ -9,9 +9,9 @@ const SOFT = [['팥색', '#a8505a'], ['살구빛', '#f0a884'], ['겨자색', '#d
 // 나이가 아니라 실력으로 고릅니다.
 const LEVELS = [
   ['처음 해 봐요', '아무 데나 톡', '아무 데나 톡! 누를 때마다 다른 색이 피어나요.'],
-  ['배우는 중이에요', '물감, 붓, 연필 차례로', '로봇 로로는 선만 그릴 줄 알아요. 색을 칠해 주면 그림이 살아나요!'],
-  ['잘 칠해요', '모든 도구로 풍경을', '로로가 선을 그렸어요. 마음에 드는 색으로 풍경을 채워 주세요.'],
-  ['섬세하게 칠해요', '작은 무늬까지', '로로가 작은 무늬를 그렸어요. 두 손가락으로 크게 보며 칠해 보세요.'],
+  ['배우는 중이에요', '물감, 붓, 연필 차례로', '토끼 버니는 선만 그릴 줄 알아요. 색을 칠해 주면 그림이 살아나요!'],
+  ['잘 칠해요', '모든 도구로 풍경을', '버니가 선을 그렸어요. 마음에 드는 색으로 풍경을 채워 주세요.'],
+  ['섬세하게 칠해요', '작은 무늬까지', '버니가 작은 무늬를 그렸어요. 두 손가락으로 크게 보며 칠해 보세요.'],
 ];
 const NEED = 2, MIN_ACTS = 4; // 다음 도구까지 완성할 그림 수, 완성으로 세는 최소 손질 수
 
@@ -481,7 +481,7 @@ $('done').onclick = () => {
   const cur = pic, run = ++playNo;
   if (!calm) Promise.race([saving, new Promise((ok) => setTimeout(ok, 1500))]).then(() => run === playNo && pic === cur && $('fin').open && Play.start($('shot'), pic, P.canvas, B.canvas, still, awake, (asleep) => { if (!$('fin').open) return Play.stop(); cheer(); confetti(); if (asleep) $('finP').textContent = tr('하얀 친구들은 아직 자고 있어요. 칠해 주면 깨어나요!'); })).catch(() => {});
   $('finT').textContent = mine ? tr('내 그림이 살아났어요!') : pic.open ? tr('상상이 살아났어요!') : tr('그림이 살아났어요!');
-  $('finP').className = 'sr'; $('finP').textContent = mine ? tr('세상에 하나뿐인 그림이에요.') : pic.open ? tr('로로 혼자서는 못 그릴 그림이에요.') : S.lv === 2 && S.stage === 2 && !gift && !work.used.brush ? tr('다음엔 붓으로도 칠해 볼까요?') : tr('이 색은 당신만 고를 수 있어요.');
+  $('finP').className = 'sr'; $('finP').textContent = mine ? tr('세상에 하나뿐인 그림이에요.') : pic.open ? tr('버니 혼자서는 못 그릴 그림이에요.') : S.lv === 2 && S.stage === 2 && !gift && !work.used.brush ? tr('다음엔 붓으로도 칠해 볼까요?') : tr('이 색은 당신만 고를 수 있어요.');
   label('more', mine ? tr('더 그릴래요') : tr('더 칠할래요')); label('again', mine ? tr('새 종이에 그릴래요') : tr('새로 칠할래요')); $('go').hidden = !!mine; $('fin').classList.toggle('solo', !!mine); const ups = mine ? [] : upNext(); $('go').innerHTML = ups.map(card).join(''); face2('again', mine ? WHITE : uri(wrap(pic.svg)), ''); face2('more', still.toDataURL('image/jpeg', .7), T.brush[1]);
   $('up').hidden = !(!mine && S.lv < 4 && !gift && learned() >= (S.lv === 2 ? 3 : 0) && S.won[S.lv] >= 3); if (!$('up').hidden) { label('up', Lang.now === 'en' ? `Try “${tr(LEVELS[S.lv][0])}” next?` : `이제 “${LEVELS[S.lv][0]}” 해 볼까요?`); face2('up', src(PICS.find((x) => x.id === ['bunny', 'hanok', 'mandala'][S.lv - 1])), ICON.up); }
   Habit.end(pic.id); if (!$('fin').classList.contains('bye')) { $('next').querySelector('svg').outerHTML = BACK; label('next', tr('처음으로')); $('fin').classList.remove('last'); } else { $('fin').classList.add('last'); } $('fin').showModal(); voice($('finT').textContent);
@@ -496,7 +496,7 @@ let stay = false;
 const meet = (s) => {
   stay = s; const k = gift; gift = null; S.pend = k; keep();
   $('newT').textContent = k === 'brush' ? tr('붓을 만났어요!') : tr('연필을 만났어요!');
-  $('newP').textContent = k === 'brush' ? tr('이제 쓱쓱 문질러서 칠할 수 있어요. 선 밖으로 나가지 않으니 마음껏 칠하세요.') : tr('이제 직접 그릴 수 있어요. 로로가 그리다 멈춘 그림을 완성해 주세요!');
+  $('newP').textContent = k === 'brush' ? tr('이제 쓱쓱 문질러서 칠할 수 있어요. 선 밖으로 나가지 않으니 마음껏 칠하세요.') : tr('이제 직접 그릴 수 있어요. 버니가 그리다 멈춘 그림을 완성해 주세요!');
   const d = 'M60 150 C110 40 180 40 220 110 S340 190 400 70';
   $('demo').innerHTML = `<path class="dash" pathLength="1" d="${d}" fill="none" stroke="${k === 'brush' ? '#ff8fc0' : '#2a1a4a'}" stroke-width="${k === 'brush' ? 34 : 9}" stroke-linecap="round"/><g class="move"><g transform="translate(-8 -100) scale(1.8)">${T[k][1].replace('<svg', '<svg width="60" height="60"')}</g></g>`;
   $('new').showModal(); cheer(); voice($('newT').textContent + ' ' + $('newP').textContent);

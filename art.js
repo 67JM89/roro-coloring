@@ -40,11 +40,23 @@ const sun = (x, y, r) => { let d = ''; for (let i = 0; i < 24; i++) { const a = 
 const flower = (x, y, s = 1) => { const petals = [0, 1, 2, 3, 4].map((i) => `<ellipse cx="0" cy="-34" rx="25" ry="30" transform="rotate(${i * 72})"/>`).join(''); return at(x, y, line('M0 0 V96') + p('M0 78 C26 36 72 40 78 54 C60 88 26 96 0 82Z') + petals + `<g stroke="none">${petals}</g>` + el(0, 0, 20), s); };
 
 // 로로: 선만 그릴 줄 아는 로봇 친구. c를 주면 화면용 색이 들어갑니다.
-const RORO = { body: '#ff6b5e', face: '#fff', trim: '#2fb6c9', belly: '#ffd23f' };
-const roroHead = (c = {}) => { const f = (k) => `fill="${c[k] || '#fff'}"`;
+const RORO = { body: '#fff', face: '#fff', trim: '#fff', belly: '#ffd23f' };
+// 안내 캐릭터 버니(Bunny): 노란 동그란 선글라스를 낀 흰 토끼. 화면용 색(c.body)이 있을 때만 나옵니다.
+// 색칠 도안 속 로봇은 그대로 둡니다. 칸 모양이 바뀌면 아이가 칠해 둔 색이 어긋나기 때문입니다. c.nap이면 안경을 올리고 잡니다.
+const SHADE = (y, s = 1) => `<g transform="translate(0 ${y}) scale(${s})"><path d="M-24 -12 Q0 -26 24 -12 L24 4 Q0 -10 -24 4Z M-142 -12 h-16 v20 h16Z M142 -12 h16 v20 h-16Z" fill="#ffd02e"/>${el(-80, 0, 63, 61, 'fill="#ffd02e"')}${el(80, 0, 63, 61, 'fill="#ffd02e"')}${el(-80, 0, 44, 42, `fill="${K}" stroke="none"`)}${el(80, 0, 44, 42, `fill="${K}" stroke="none"`)}<path d="M-102 8 L-80 -18 M58 8 L80 -18" fill="none" stroke="#fff" stroke-width="11"/></g>`;
+const guideHead = (c) => part('perk', .5, 1, p('M-96 -58 C-152 -128 -160 -234 -104 -234 C-50 -234 -30 -150 -34 -72Z', 'fill="#fff"') + p('M-82 -86 C-118 -140 -124 -198 -104 -200 C-76 -198 -58 -140 -58 -94Z', 'fill="#ffb3c7" stroke="none"')) +
+  part('perk', .5, 1, p('M34 -72 C30 -150 50 -234 104 -234 C160 -234 152 -128 96 -58Z', 'fill="#fff"') + p('M58 -94 C58 -140 76 -198 104 -200 C124 -198 118 -140 82 -86Z', 'fill="#ffb3c7" stroke="none"')) +
+  el(0, 20, 158, 116, 'fill="#fff"') + `<g stroke="none" fill="#ffc2d1">${el(-108, 76, 26, 17)}${el(108, 76, 26, 17)}</g>` +
+  (c.nap ? line('M-88 32 q24 22 48 0') + line('M40 32 q24 22 48 0') + SHADE(-34, .84) : SHADE(10)) +
+  p('M-17 54 Q0 44 17 54 Q14 70 0 72 Q-14 70 -17 54Z', 'fill="#ff9fb4"') + line('M-30 88 Q-15 106 0 90 Q15 106 30 88') + line('M0 72 V90');
+// arms가 있으면 한 손을 흔듭니다. 넘겨받은 로봇 팔 모양은 쓰지 않습니다.
+const guide = (c, arms) => p('M-78 158 C-124 176 -152 222 -148 262 C-142 292 -108 290 -98 268Z', 'fill="#fff"') + line('M-132 282 v-14 M-116 284 v-14') +
+  (arms ? p('M74 168 C122 166 144 144 150 128 C158 108 172 112 176 122 C196 112 212 128 206 152 C192 200 146 226 92 232Z', 'fill="#fff"') + line('M176 122 l-3 12 M192 124 l-5 12') : p('M78 158 C124 176 152 222 148 262 C142 292 108 290 98 268Z', 'fill="#fff"') + line('M132 282 v-14 M116 284 v-14')) +
+  p('M-70 120 C-116 180 -128 300 -92 348 C-128 362 -126 394 -96 394 H-34 C-18 394 -18 376 -20 360 Q0 364 20 360 C18 376 18 394 34 394 H96 C126 394 128 362 92 348 C128 300 116 180 70 120Z', 'fill="#fff"') + line('M-40 356 Q0 368 40 356 M-92 392 v-14 M-74 392 v-14 M92 392 v-14 M74 392 v-14') + guideHead(c);
+const roroHead = (c = {}) => { if (c.body) return guideHead(c); const f = (k) => `fill="${c[k] || '#fff'}"`;
   return part('beep', .5, 1, line('M0 -140 V-190') + el(0, -208, 24, 24, f('belly'))) + `<rect x="-206" y="-46" width="50" height="92" rx="20" ${f('trim')}/><rect x="156" y="-46" width="50" height="92" rx="20" ${f('trim')}/>` +
     `<rect x="-172" y="-140" width="344" height="270" rx="92" ${f('body')}/><rect x="-132" y="-98" width="264" height="186" rx="66" ${f('face')}/>` + eyes(62, -14, .95) + line('M-30 40 Q0 66 30 40'); };
-const roro = (c = {}, arms = '') => { const f = (k) => `fill="${c[k] || '#fff'}"`;
+const roro = (c = {}, arms = '') => { if (c.body) return guide(c, arms); const f = (k) => `fill="${c[k] || '#fff'}"`;
   return `<rect x="-88" y="300" width="62" height="70" ${f('trim')}/><rect x="26" y="300" width="62" height="70" ${f('trim')}/>` + p('M-116 392 q0 -46 58 -46 q46 0 46 46Z', f('body')) + p('M12 392 q0 -46 46 -46 q58 0 58 46Z', f('body')) +
     arms + `<rect x="-124" y="118" width="248" height="200" rx="60" ${f('body')}/>` + el(0, 216, 56, 56, f('belly')) + roroHead(c); };
 

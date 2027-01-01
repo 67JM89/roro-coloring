@@ -1,4 +1,4 @@
-// 하루 그림 수: 정한 만큼만 새 그림을 열고, 다 칠하면 로로와 함께 잠듭니다. 어른이 설정에서 바꿉니다.
+// 하루 그림 수: 정한 만큼만 새 그림을 열고, 다 칠하면 버니와 함께 잠듭니다. 어른이 설정에서 바꿉니다.
 // 시작한 그림은 끝까지 칠할 수 있습니다. 시간으로 끊지 않고, 미리 경고하지 않고, 연속 출석이나 보상도 두지 않습니다.
 Object.assign(EN, { '내일 또 만나요!': 'See you tomorrow!', '오늘의 그림': "Today's pictures", '하루 그림 수': 'Pictures a day', '제한 없음': 'No limit', '설정': 'Settings', '오늘 한 장 더': 'One more today' });
 const Habit = (() => {
@@ -26,7 +26,7 @@ const Habit = (() => {
   const MOON = svg('0 0 60 60', '<path d="M38 7 A24 24 0 1 0 53 40 A20 20 0 0 1 38 7Z" fill="#ffd02e"/>', 4);
   const GEAR = svg('-30 -30 60 60', [0, 45, 90, 135].map((a) => `<path d="M0 -23 V23" stroke-width="12" transform="rotate(${a})"/>`).join('') + '<circle r="16" fill="#2a1a4a"/><circle r="7" stroke="none"/>', 4);
   const PAGE = (on) => svg('0 0 40 32', `<rect x="3" y="3" width="34" height="26" rx="6" fill="${on ? '#fff' : 'none'}"/>${on ? '<path d="M10 22 Q16 8 21 17 T31 11" fill="none" stroke="#ff5a4f" stroke-width="4"/>' : ''}`, 3.5);
-  const shut = roro(RORO).replace(eyes(62, -14, .95), line('M-84 -14 q22 20 44 0') + line('M40 -14 q22 20 44 0'));
+  const shut = roro({ ...RORO, nap: 1 });
   const NIGHT = `<svg viewBox="-330 -300 660 700" fill="#fff" stroke="${K}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M215 -270 A82 82 0 1 0 290 -150 A68 68 0 0 1 215 -270Z" fill="#ffd02e"/><g class="nap">${shut}</g><g fill="none" stroke="#fff" stroke-width="13"><path class="z" d="M-250 -60 h44 l-44 50 h44"/><path class="z" d="M-300 -170 h58 l-58 66 h58"/></g></svg>`;
 
   const DAY = `<svg viewBox="-215 -240 430 650" fill="#fff" stroke="${K}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${roro(RORO)}</svg>`; // 아직 칠하던 그림이 있으면 깨어 기다립니다
