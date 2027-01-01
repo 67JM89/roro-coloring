@@ -17,18 +17,10 @@
 </head><body>
 <script>if(!window.HTMLDialogElement||!HTMLDialogElement.prototype.showModal)document.write('<p style="padding:24px;font-size:20px">This iPad needs iPadOS 15.4 or later. Please update it in Settings.<br>이 기기는 iPadOS 15.4 이상이 필요해요. 설정에서 업데이트해 주세요.</p>')</script>
 <main id="home">
-  <section class="hero">
-    <div class="scene" id="scene" aria-hidden="true"></div>
-    <div class="txt"><div class="name"><h1>로로랑 색칠해</h1><button class="ic" id="mute2"></button><button class="ic gear" id="toGate" aria-label="설정"></button></div>
-      <div class="cta">
-        <button class="door" id="start"><i></i><span>그림책</span></button>
-        <button class="door" id="sketchGo"><i></i><span>그리기</span></button>
-        <button class="door" id="surprise"><i></i><span>깜짝 그림</span></button>
-      </div></div>
-  </section>
-  <section class="pick2" id="book"><div class="bar"><button class="back" id="toHome" aria-label="처음으로"></button><div class="chips" id="chips"></div></div>
-    <div class="turn"><button class="flip" id="mixPrev" aria-label="앞 쪽"></button><div class="grid" id="bookPics"></div><button class="flip" id="mixNext" aria-label="다음 쪽"></button></div></section>
-  <div class="foot"></div>
+  <header id="head"><i id="logo" aria-hidden="true"></i><h1 class="sr">로로랑 색칠해</h1><button class="ic" id="mute2"></button><button class="ic gear" id="toGate" aria-label="설정"></button></header>
+  <div id="scroll"><div class="chips" id="chips"></div><div id="feed"></div><div id="tail"></div><div class="foot"></div></div>
+  <div id="mini" hidden><button id="miniGo" aria-label="이어서 칠하기"></button><button id="miniX" aria-label="닫기"></button></div>
+  <nav id="tabs"><button id="tabHome" aria-label="처음으로"></button><button id="sketchGo" aria-label="그리기"></button><button id="surprise" aria-label="깜짝 그림"></button><button id="tabMine" aria-label="내 그림"></button></nav>
 </main>
 <main id="studio" hidden>
   <div class="top"><button class="back" id="back" aria-label="뒤로"></button><button class="say" id="say" aria-label="다시 듣기"></button><button class="ic" id="mute"></button><button class="go" id="done" aria-label="다 했어요"></button></div>
@@ -39,7 +31,7 @@
 </main>
 <div id="held" aria-hidden="true" hidden></div><div id="guide" aria-hidden="true" hidden></div>
 <div id="toast" role="status" hidden></div>
-<dialog id="fin"><h2 id="finT"></h2><canvas id="shot" width="1200" height="900"></canvas><p id="finP"></p><div class="row faces"><button class="rb" id="next">처음으로</button><button class="rb" id="again">새로 칠할래요</button><button class="rb" id="more">더 칠할래요</button><button class="rb main" id="go">다음 그림</button><button class="rb main" id="up" hidden></button></div><div class="row small" hidden><button id="save" data-soon="사진 저장" data-k="photo" aria-label="사진으로 저장"></button><button id="share" data-soon="공유" data-k="share" aria-label="공유하기"></button></div></dialog>
+<dialog id="fin"><h2 id="finT"></h2><div class="end"><div><canvas id="shot" width="1200" height="900"></canvas><div class="row faces"><button class="rb" id="next">처음으로</button><button class="rb" id="again">새로 칠할래요</button><button class="rb" id="more">더 칠할래요</button><button class="rb main" id="up" hidden></button></div></div><div id="go" role="group" aria-label="다음 그림"></div></div><p id="finP"></p><div class="row small" hidden><button id="save" data-soon="사진 저장" data-k="photo" aria-label="사진으로 저장"></button><button id="share" data-soon="공유" data-k="share" aria-label="공유하기"></button></div></dialog>
 <dialog id="new"><h2 id="newT"></h2><svg class="demo" id="demo" viewBox="0 0 460 210"></svg><p id="newP"></p><div class="row faces"><button class="rb main" id="newOk">써 볼래요</button></div></dialog>
 <dialog id="ask"><h2>처음부터 다시 할까요?</h2><p id="askP"></p><div class="pick"><button id="askNo"><img id="askPic" alt=""><span>그대로 둘래요</span></button><button id="askYes"><i></i><span>다시 할래요</span></button></div></dialog>
 <dialog id="gate"><h2>어른만 들어갈 수 있어요</h2><p id="sum"></p><div class="row" id="ans"></div><button class="pill soft" id="gateNo">닫기</button></dialog>
