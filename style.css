@@ -141,7 +141,7 @@ dialog>*+*{margin-top:16px}
 .book{background:#fff;padding-block:28px 34px}.book h2{margin:0 0 6px}.book .sub{margin:0 0 16px}.book #allPages{margin-top:18px}
 .book .grid{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:1000px){.book .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}@media(max-width:560px){.book .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .card.new .f{border-style:dashed;--c:#ff8fc0}.card.new i{position:absolute;left:0;top:0;width:100%;height:100%;display:grid;place-items:center}.card.new .f svg{position:static;width:46%;height:auto;max-height:80%}
-#back svg{width:42px;height:42px}
+
 /* 글을 몰라도 쓰는 그림 단추 */
 .kinds{background:#fff;padding-block:24px 6px}
 .chips{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
@@ -205,3 +205,26 @@ dialog>*+*{margin-top:16px}
 @media(max-aspect-ratio:1/1){.opts{gap:7px}.opts hr{width:0}.opts .stroke{width:44px}.opts [data-p],.opts [data-v]{padding:0 9px}}
 @media(max-width:480px){.opts{gap:5px}.opts button,.opts .shade{min-width:38px;height:40px;padding:0 3px}.opts .shade{width:38px;height:38px;border-width:4px}.opts .stroke{width:30px;height:24px}.opts [data-p],.opts [data-v]{min-width:36px;padding:0}.opts [data-p] svg,.opts [data-v] svg{width:26px;height:26px}.opts{flex-wrap:nowrap}.opts hr{display:none}.opts button{min-width:34px}.opts .shade{min-width:33px;width:33px;height:33px}}
 @media(max-height:480px) and (min-aspect-ratio:1/1){.opts button{height:34px}.opts .shade{width:34px;min-width:34px}.opts .stroke{height:26px}.pots{grid-template-columns:repeat(14,minmax(0,38px));gap:12px}.k-pencil{padding-top:6px}.rail .ic{width:36px;height:36px}.rail .ic svg{width:22px;height:22px}.tool{width:46px;height:46px}}
+
+/* 메뉴는 한 화면에 하나씩: 처음(문 세 개) → 그림책(여섯 장씩) → 색칠 */
+#home{height:100%}.foot:empty{display:none}#home[data-view=home]>.pick2,#home[data-view=book]>.hero,#home[data-view=book]>.foot{display:none}
+#home[data-view=home]{display:flex;flex-direction:column}#home[hidden]{display:none}
+#home[data-view=home]>.hero{flex:1;align-items:center;align-content:center;padding-block:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-bottom))}.foot{background:none;padding-block:0}.hero .scene{height:auto;align-self:center}
+#home>.hero{padding-inline:max(24px,calc(50vw - 660px))}.hero .txt{padding-bottom:0;gap:26px}.door i{padding-bottom:88%}
+.back{flex:none;width:148px;height:80px;border-radius:28px;background:#ff8a80;box-shadow:0 6px 0 #d9625a;display:grid;place-items:center}.back>svg{width:128px;height:70px}.back:active{transform:translateY(5px);box-shadow:0 1px 0 #d9625a}
+#home>.pick2{height:100%;display:flex;flex-direction:column;gap:18px;background:var(--desk);padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.bar{display:flex;align-items:flex-start;gap:20px}.bar .chips{flex:1;grid-template-columns:repeat(9,minmax(0,1fr));gap:10px}.bar .chips button{gap:9px;font-size:17px}.bar .chips i{width:min(100%,92px)}.chips button:nth-child(9) i{background:#ffe2cc}
+.turn{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:16px}
+#bookPics{flex:1;max-width:calc((100vh - 200px)*2);grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}#bookPics .card{font-size:0;gap:0}#bookPics .card .f{border-radius:24px}
+.flip{flex:none;width:92px;height:150px;border-radius:30px;background:var(--tray);box-shadow:0 6px 0 var(--sun2);display:grid;place-items:center}.flip svg{width:58px;height:70px}.flip:active{transform:translateY(5px);box-shadow:none}.flip.off,#wipe.off{visibility:hidden}
+.top .ic,.name .ic{width:72px;height:72px}.top .ic svg,.name #mute2 svg{width:52px;height:46px}.rail .ic svg{width:44px;height:44px}.name .gear{width:48px;height:48px}
+.go{width:148px;height:80px;border-radius:28px;position:relative}.go canvas{width:88px;height:66px;border-radius:10px;border:4px solid #fff;background:#fff;margin-right:34px}.go>svg{position:absolute;right:6px;top:14px;width:58px;height:58px}
+.go.wait{background:#cfe3c9;box-shadow:0 6px 0 #aecba6}.go.wait>svg{opacity:.45}.go.beat{background:#ffb02e;box-shadow:0 6px 0 #cf8410}
+.see{display:block;position:relative;width:100%}.see img{display:block;width:100%;aspect-ratio:4/3;border-radius:16px;border:5px solid #8fd04a;background:#fff;object-fit:cover}#again .see img{border-color:#ffc21a}#more .see img{border-color:#ff8fc0}
+.rb .see svg{position:absolute;right:-6px;bottom:-8px;width:52%;height:auto;aspect-ratio:1;padding:0;background:none;box-shadow:none;border-radius:0}.rb.main .see svg{padding:12%;border-radius:50%;background:#1f8f45}
+#next svg{width:100%;height:auto;aspect-ratio:4/3;padding:10px;border-radius:20px;background:#ff8a80}#up svg{aspect-ratio:1}
+#adult #levels{grid-template-columns:repeat(4,minmax(0,1fr))}#adult #levels button{padding:8px;font-size:14px}#adult #levels strong{font-size:15px}
+@media(max-aspect-ratio:1/1){#bookPics{grid-template-columns:repeat(2,minmax(0,1fr));max-width:calc((100vh - 200px)*.8)}#home[data-view=home]>.hero{grid-template-columns:minmax(0,1fr)}.hero .scene{order:2;justify-content:center}.hero .scene svg{max-height:34vh}.hero .txt{align-self:end}}
+@media(max-width:900px){.back,.go{width:118px;height:66px;border-radius:22px}.back>svg{width:104px;height:58px}.go canvas{width:68px;height:51px}.go>svg{width:46px;height:46px;top:11px}.flip{width:64px;height:120px;border-radius:22px}.flip svg{width:40px;height:50px}.turn{gap:10px}.bar{gap:12px}.bar .chips{gap:6px}.bar .chips button{font-size:14px}.top .ic{width:62px;height:62px}}
+@media(max-width:560px){.bar{flex-direction:column}.bar .chips{width:100%;grid-template-columns:repeat(5,minmax(0,1fr))}.bar .chips i{width:58px}#bookPics{gap:10px;max-width:calc((100vh - 290px)*.8)}.turn{gap:6px}.flip{width:42px;height:96px;border-radius:16px}.flip svg{width:28px;height:36px}.back,.go{width:100px;height:56px}.back>svg{width:88px;height:48px}.go canvas{width:56px;height:42px;margin-right:30px}.go>svg{width:40px;height:40px;top:8px}.top .ic{width:54px;height:54px}.name .ic{width:54px;height:54px}#adult #levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:480px){.back,.go{width:100px;height:50px;border-radius:18px}.back>svg{width:86px;height:46px}.go canvas{width:54px;height:40px;margin-right:30px}.go>svg{width:36px;height:36px;top:7px}.bar .chips i{width:46px}.bar .chips button{font-size:0;gap:0}#bookPics{gap:10px;max-width:calc((100vh - 100px)*2)}#home>.pick2{gap:8px}.top .ic{width:50px;height:50px}.door i{padding-bottom:60%}.hero .txt{gap:8px}.rb .see{max-width:96px}#next svg{max-width:96px;padding:5px}}

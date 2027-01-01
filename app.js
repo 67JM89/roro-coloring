@@ -24,23 +24,19 @@ const T = {
   erase: ['지우개', `<svg viewBox="0 0 70 84" ${o}><path d="M9 22 Q9 6 25 6 H45 Q61 6 61 22 V48 H9Z" fill="#ff8fc0"/><path d="M9 44 H61 V66 Q61 78 49 78 H21 Q9 78 9 66Z" fill="#fff"/><g stroke="none" fill="#2a1a4a"><ellipse cx="25" cy="24" rx="4" ry="5.5"/><ellipse cx="45" cy="24" rx="4" ry="5.5"/></g><path d="M28 33 Q35 40 42 33" fill="none"/></svg>`],
 };
 const svgI = (d) => `<svg viewBox="0 0 40 40" fill="none" stroke="#2a1a4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-$('back').innerHTML = svgI('<path d="M24 7 L11 20 L24 33"/>');
-$('undo').innerHTML = svgI('<path d="M14 7 L6 15 L14 23 M7 15 H24 a9 9 0 0 1 0 18 H15"/>');
+
+$('undo').innerHTML = '<svg viewBox="0 0 60 60" stroke="#2a1a4a" stroke-width="4" stroke-linejoin="round" aria-hidden="true"><path d="M17 20 A19 19 0 1 1 11 34" fill="none" stroke-width="13"/><path d="M17 20 A19 19 0 1 1 11 34" fill="none" stroke="#5cc8f5" stroke-width="6"/><path d="M26 5 V29 L6 20Z" fill="#5cc8f5"/></svg>';
 $('redo').innerHTML = svgI('<path d="M26 7 L34 15 L26 23 M33 15 H16 a9 9 0 0 0 0 18 H25"/>');
 // 소리: 음소거와 세 단계 볼륨
 const soundUI = () => {
   Sound.set(S.sound, S.vol);
-  for (const [m, v] of [[$('mute'), $('vol')], [$('mute2'), $('vol2')]]) {
-  m.innerHTML = svgI(S.sound ? '<path d="M8 15 H15 L24 7 V33 L15 25 H8Z M30 14 Q34 20 30 26"/>' : '<path d="M5 15 H12 L21 7 V33 L12 25 H5Z M28 15 L36 25 M36 15 L28 25"/>');
-  m.setAttribute('aria-label', S.sound ? tr('소리 끄기') : tr('소리 켜기')); m.setAttribute('aria-pressed', !S.sound);
-  v.innerHTML = `<svg viewBox="0 0 40 40">${[0, 1, 2].map((i) => `<rect x="${5 + i * 11}" y="${25 - i * 9}" width="8" height="${10 + i * 9}" rx="3" fill="#2a1a4a" opacity="${S.sound && i <= S.vol ? 1 : .22}"/>`).join('')}</svg>`;
-  v.setAttribute('aria-label', tr(`소리 크기, 지금 ${['작게', '보통', '크게'][S.vol]}`));
-  }
+  // 단추 하나로: 누를 때마다 물결이 하나씩 늘고, 끝나면 꺼집니다.
+  const n = S.sound ? S.vol + 1 : 0, t = S.sound ? tr(`소리 크기, 지금 ${['작게', '보통', '크게'][S.vol]}`) : tr('소리 켜기');
+  for (const m of [$('mute'), $('mute2')]) { m.setAttribute('aria-label', t); m.innerHTML = `<svg viewBox="0 0 68 60" stroke="#2a1a4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 21 H15 L30 8 V52 L15 39 H5Z" fill="${n ? '#ffd02e' : '#cfd3dd'}"/>${n ? ['M37 22 Q42 30 37 38', 'M45 15 Q54 30 45 45', 'M53 8 Q66 30 53 52'].map((d, i) => `<path d="${d}" fill="none" stroke="${i < n ? '#0f8f9f' : '#2a1a4a22'}" stroke-width="6"/>`).join('') : '<path d="M40 21 L58 39 M58 21 L40 39" fill="none" stroke="#e8333a" stroke-width="7"/>'}</svg>`; }
 };
-$('mute').onclick = $('mute2').onclick = () => { S.sound = !S.sound; keep(); soundUI(); Sound.pop(5); say(S.sound ? tr('소리를 켰어요.') : tr('소리를 껐어요.')); };
-$('vol').onclick = $('vol2').onclick = () => { if (S.sound) S.vol = (S.vol + 1) % 3; S.sound = true; keep(); soundUI(); Sound.pop(5 + S.vol); say(tr(`소리를 ${['작게', '보통으로', '크게'][S.vol]} 했어요.`)); };
+$('mute').onclick = $('mute2').onclick = () => { if (!S.sound) { S.sound = true; S.vol = 0; } else if (S.vol < 2) S.vol++; else S.sound = false; keep(); soundUI(); Sound.pop(5 + S.vol); say(S.sound ? tr(`소리를 ${['작게', '보통으로', '크게'][S.vol]} 했어요.`) : tr('소리를 껐어요.')); };
 $('toGate').innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#2a1a4a">${[0, 45, 90, 135].map((a) => `<rect x="16" y="2" width="8" height="36" rx="3" transform="rotate(${a} 20 20)"/>`).join('')}<circle cx="20" cy="20" r="13"/></g><circle cx="20" cy="20" r="5.5" fill="var(--sun)"/></svg>`;
-$('wipe').innerHTML = svgI('<path d="M8 4 H25 L33 12 V36 H8Z M25 4 V12 H33"/>');
+$('wipe').innerHTML = '<svg viewBox="0 0 60 60" stroke="#2a1a4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M19 20 L24 4 L44 9 L41 20Z" fill="#fff"/><path d="M27 13 L36 15" stroke="#ff5a4f"/><path d="M10 20 H50 L46 55 H14Z" fill="#a9b6cc"/><path d="M7 20 H53" stroke-width="6"/><path d="M23 29 L24 46 M37 29 L36 46" fill="none"/></svg>';
 // 글을 몰라도 알 수 있게, 단추마다 그림을 넣고 글은 작게 곁들입니다.
 const art = (box, body, w = 9) => `<svg viewBox="${box}" fill="#fff" stroke="#2a1a4a" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${body}</svg>`;
 const ICON = {
@@ -57,7 +53,7 @@ const ICON = {
 };
 const deco = (id, svg) => { const b = $(id); b.innerHTML = svg + `<span>${b.textContent}</span>`; }, label = (id, t) => $(id).querySelector('span').textContent = t;
 for (const [id, k] of [['next', 'home'], ['again', 'again'], ['more', 'brush'], ['go', 'next'], ['up', 'up'], ['newOk', 'next']]) deco(id, ICON[k]);
-$('done').innerHTML = ICON.check; $('back').innerHTML = ICON.home; $('save').innerHTML = ICON.photo; $('share').innerHTML = ICON.share; $('sketchGo').firstChild.innerHTML = ICON.page; $('surprise').firstChild.innerHTML = ICON.gift;
+$('done').innerHTML = `<canvas id="face" width="160" height="120"></canvas><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 3 L38 20 L57 22 L43 35 L47 54 L30 45 L13 54 L17 35 L3 22 L22 20Z" fill="#ffd02e" stroke="#2a1a4a" stroke-width="4" stroke-linejoin="round"/><path d="M21 30 L28 37 L40 24" fill="none" stroke="#1f8f45" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`; $('save').innerHTML = ICON.photo; $('share').innerHTML = ICON.share; $('sketchGo').firstChild.innerHTML = ICON.page; $('surprise').firstChild.innerHTML = ICON.gift;
 const roroFace = `<svg viewBox="-215 -245 430 385" fill="#fff" stroke="${K}" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">${roroHead(RORO)}</svg>`;
 const starI = `<svg viewBox="-60 -60 120 120" fill="#ffd02e" stroke="#2a1a4a" stroke-width="9" stroke-linejoin="round">${star(0, 0, 50)}</svg>`;
 
@@ -147,7 +143,7 @@ const wake = (first) => {
   if (calm) { if (awake.town) Live.town(V, 2, awake.town); } else liveRaf = requestAnimationFrame(tick);
 };
 const full = (first) => {
-  if (!first) wake(); const d = raw = bP.getImageData(0, 0, W, H).data, left = spots.filter((p) => p.filter((i) => d[i * 4 + 3] > 60).length < p.length * .5), ok = spots.length && !left.length;
+  paint($('face'), 160, 120); if (!first) wake(); const d = raw = bP.getImageData(0, 0, W, H).data, left = spots.filter((p) => p.filter((i) => d[i * 4 + 3] > 60).length < p.length * .5), ok = spots.length && !left.length;
   $('left').innerHTML = left.length <= FEW ? left.map((p) => `<div class="ring" style="left:${p.mid % W / W * 100}%;top:${p.mid / W / H * 100}%"></div>`).join('') : '';
   if (ok && !$('done').classList.contains('beat')) { if (!first) { say(tr('다 칠했어요! 이제 그림이 살아나요. 다 했어요를 눌러 보세요!')); cheer(); if (S.lv === 1) { const id = pic.id; setTimeout(() => { if (pic?.id === id && S.lv === 1 && !$('fin').open) $('done').click(); }, 1500); } } } else if (left.length && left.length <= FEW && !told) { told = true; if (!first) say(tr('거의 다 왔어요! 동그라미가 반짝이는 곳을 톡!')); }
   $('done').classList.toggle('beat', !!ok);
@@ -287,7 +283,7 @@ const ui = () => {
   let h = ''; if (learned() > 1) { h = (S.lv > 2 ? [[.65, tr('아주 연하게')], [.35, tr('연하게')], [0, tr('그대로')], [-.22, tr('진하게')], [-.45, tr('아주 진하게')]] : [[.45, tr('연하게')], [0, tr('그대로')], [-.3, tr('진하게')]]).map(([a, n]) => { const c = a ? shade(base, a) : base; return `<button class="shade" data-s="${c}" aria-label="${n}" aria-pressed="${c === color}" style="background:${c}"></button>`; }).join('');
     if (tool !== 'fill') h += '<hr>' + [6, 14, 25].map((d, i) => `<button data-z="${i}" aria-label="${tr('굵기')} ${i + 1}" aria-pressed="${i === size}"><svg class="stroke" viewBox="0 0 64 40" fill="none" stroke-linecap="round"><path d="M16 24 Q26 10 34 20 T49 17" stroke="#2a1a4a" stroke-width="${d + 5}"/><path d="M16 24 Q26 10 34 20 T49 17" stroke="${tool === 'erase' ? '#fff' : color}" stroke-width="${d}"/></svg></button>`).join('');
     if (S.lv > 2) h += `<hr><button data-p="1" aria-pressed="${soft}" aria-label="${tr('은은한 색')}">${ICON.soft}</button><button data-v="1" aria-pressed="${zoom.k > 1 || picking}" aria-label="${zoom.k > 1 ? tr('원래 크기') : tr('크게 보기')}">${zoom.k > 1 ? ICON.unzoom : ICON.zoom}</button>`; }
-  if (potKind !== (tool === 'erase' ? last : tool)) pots(); $('redo').classList.toggle('off', S.lv < 3 && !fut.length); $('done').classList.toggle('wait', !work || (pic.sketch ? !work.acts : work.acts < (S.lv === 1 ? 2 : MIN_ACTS)));
+  if (potKind !== (tool === 'erase' ? last : tool)) pots(); $('redo').classList.toggle('off', !fut.length); $('wipe').classList.toggle('off', S.lv < 3 && !pic?.sketch); $('done').classList.toggle('wait', !work || (pic.sketch ? !work.acts : work.acts < (S.lv === 1 ? 2 : MIN_ACTS)));
   $('opts').innerHTML = h; $('opts').hidden = !h;
   for (const b of $('pots').children) b.setAttribute('aria-pressed', b.dataset.c === base);
 };
@@ -379,7 +375,7 @@ const openPic = async (id) => {
   const t = ++token; work = null; unguide(); held(); $('home').hidden = true; $('studio').hidden = false; scrollTo(0, 0);
   pic = findPic(id); document.body.classList.toggle('sketch', !!pic.sketch); React1.open(pic); cancelAnimationFrame(liveRaf); for (const c of [P, B, L, bP, bB, V]) c.clearRect(0, 0, W, H); hist = []; fut = [];
   Habit.visit(id);
-  $('ring').hidden = true; $('left').innerHTML = ''; const cur = pic; await saving;
+  $('back').innerHTML = backI(from); $('ring').hidden = true; $('left').innerHTML = ''; const cur = pic; await saving;
   const [img, w] = await Promise.all([load(uri(wrap(cur.svg, W, H))), getWork(id)]); if (t !== token) return;
   Q.clearRect(0, 0, W, H); Q.drawImage(img, 0, 0, W, H); const im = Q.getImageData(0, 0, W, H), d = im.data;
   for (let i = 0, k = 0; i < N; i++, k += 4) { const a = 255 - (d[k] * .3 + d[k + 1] * .59 + d[k + 2] * .11); const v = Math.min(255, a * 1.12); d[k] = 29; d[k + 1] = 23; d[k + 2] = 51; d[k + 3] = v; lineBar[i] = v > 110 ? 1 : 0; }
@@ -393,56 +389,64 @@ const openPic = async (id) => {
   if (!work.acts) coach();
 };
 const go = (h) => { if (location.hash.slice(1) === h) route(); else location.hash = h; };
-const route = () => { const id = location.hash.replace(/^#pic-/, ''), x = findPic(id); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (pic) { settle(); flush(); } if (x && (!x.open || learned() > 2) && Habit.may(id)) openPic(id); else home(); };
+// 뒤로 가기는 늘 왼쪽 위 같은 자리의 같은 화살표입니다. 화살표 옆 그림이 돌아갈 곳(그림책, 로로)입니다.
+let from = 'book', seen = false; const back = () => go(pic ? from : '');
+const backI = (to) => `<svg viewBox="0 0 132 72" stroke="#2a1a4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 36 L33 9 V25 H56 V47 H33 V63Z" fill="#fff"/>${to ? `<svg x="62" y="8" width="68" height="56" viewBox="0 0 240 180">${BOOK}</svg>` : `<svg x="66" y="4" width="62" height="64" viewBox="-165 -245 330 350" fill="#fff" stroke-width="12">${roro(RORO)}</svg>`}</svg>`;
+const BOOK = '<g stroke-width="9"><path d="M120 42 C90 18 46 16 14 24 V152 C48 144 92 148 120 168 C148 148 192 144 226 152 V24 C194 16 150 18 120 42Z" fill="#fff"/><path d="M120 42 V166" fill="none"/><circle cx="66" cy="66" r="21" fill="#ffd02e"/><path d="M34 130 Q50 90 68 116 Q82 96 100 134" fill="#9bd52b"/><path d="M146 118 L172 62 L204 112Z" fill="#ff7a6b"/><circle cx="192" cy="58" r="13" fill="#5cc8f5"/></g>';
+const route = () => { const id = location.hash.replace(/^#pic-/, ''), x = findPic(id); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (pic) { settle(); flush(); } if (x && (!x.open || learned() > 2) && Habit.may(id)) { if (x.sketch && !seen) from = ''; seen = true; openPic(id); } else home(); };
 addEventListener('hashchange', route);
 const nextPic = (but) => { const s = Story.next(S.lv, (id) => mem[id]?.counted, but); if (s) return s; const ok = PICS.filter((x) => x.lv === S.lv && x.id !== but && (!x.open || learned() > 2)); const a = ok.find((x) => !mem[x.id]?.counted), b = Mix.next(S.lv, (id) => mem[id]?.counted, but); return (a && (!b || (S.won[S.lv] || 0) % 2 === 0) ? a : b) || ok[Math.floor(Math.random() * ok.length)]; }; // 손으로 그린 그림과 그림책의 그림을 번갈아
 const home = async () => {
   const t = ++token; try { speechSynthesis.cancel(); } catch {}
-  React1.stop(); $('studio').hidden = true; $('home').hidden = false; pic = work = null; document.body.classList.remove('sketch'); if (Habit.over()) Habit.draw(); await saving; await Promise.all([...PICS.map((x) => x.id), ...S.pages, ...await mixed()].map(getWork)); if (t !== token) return; draw();
+  React1.stop(); $('studio').hidden = true; $('home').hidden = false; pic = work = null; seen = true; const view = location.hash === '#book' ? 'book' : 'home'; if ($('home').dataset.view !== view) { $('home').dataset.view = view; scrollTo(0, 0); } document.body.classList.remove('sketch'); if (Habit.over()) Habit.draw(); await saving; await Promise.all([...PICS.map((x) => x.id), ...S.pages, ...await mixed()].map(getWork)); if (t !== token) return; draw();
 };
 const mixed = async () => ((await store('readonly', (s) => s.getAllKeys())) || []).filter((k) => /^mx-/.test(k)); // 그림책에서 칠한 그림
 const src = (x) => mem[x.id]?.thumb || uri(wrap(x.svg));
 const card = (x) => { const lock = x.open && learned() < 3; return `<button class="card ${lock ? 'lock' : ''}" data-id="${x.id}" ${lock ? 'aria-disabled="true"' : ''}><span class="f"><img alt="" src="${src(x)}">${lock ? T.pencil[1] : mem[x.id]?.counted ? starI : ''}</span>${tr(x.name)}</button>`; };
-let allPages = false;
-// 그림책 넘기기. 보던 쪽은 S.bp에 적어 둡니다. 한 쪽을 다 칠하면 다음에 열 때 다음 쪽이 나옵니다.
-const mixes = (go = 0) => {
-  const name = theme ? THEMES[theme][0] : '', key = S.lv + name; S.bp = S.bp || {}; let q = Mix.page(S.lv, name, (S.bp[key] || 0) + go);
-  for (let i = 0; !go && i < q.pages && q.list.length && q.list.every((x) => mem[x.id]?.counted); i++) q = Mix.page(S.lv, name, q.n + 1); S.bp[key] = q.n; if (go) keep();
-  $('mixPics').innerHTML = q.list.map(card).join(''); $('mixNo').textContent = q.n + 1; $('mixes').hidden = !q.list.length; $('mixPrev').parentNode.hidden = q.pages < 2;
-};
-$('mixPrev').innerHTML = svgI('<path d="M24 7 L11 20 L24 33"/>'); $('mixNext').innerHTML = svgI('<path d="M16 7 L29 20 L16 33"/>');
-$('mixPrev').onclick = () => { tone(440, .08); mixes(-1); }; $('mixNext').onclick = () => { tone(520, .08); mixes(1); };
 // 그림이 많아서 주제로 골라 봅니다. 주제를 안 고르면 조금씩만 보여 줍니다.
 const THEMES = [['모두', ''], ['동물', 'bunny hero bus dream magic duck balloon butterfly owl snail chick elephant ladybug penguin lion pig frog puppy panda fox unicorn giraffe monkey koala hedgehog peacock'], ['바다', 'sea fish whale turtle boat crab jellyfish dolphin lighthouse seaturtle koi'], ['공룡', 'dino longneck tricera'], ['탈것', 'rocket bus car boat train firetruck helicopter hotair digger'], ['음식', 'icecream apple cupcake cake fruit'], ['집과 풍경', 'hanok mushroom castle lighthouse treehouse farm windmill ferris snowman xmas smile'], ['꽃과 무늬', 'mandala butterfly peony jogakbo snowflake heart sunflower peacock koi']];
 // 주제 그림: 도안에서 한 친구만 꺼내 색을 입힙니다.
 const tint = (id, box, fill, only) => art(box, PICS.find((x) => x.id === id).L.filter((l) => only.includes(l[0])).map((l) => l[3]).join(''), 16).replace('fill="#fff"', `fill="${fill}"`);
-const KIND = [art('0 0 120 120', [['#ff5a4f', 34, 34], ['#ffd02e', 86, 34], ['#5cc8f5', 34, 86], ['#9bd52b', 86, 86]].map(([c, x, y]) => `<circle cx="${x}" cy="${y}" r="21" fill="${c}"/>`).join(''), 5), tint('chick', '170 40 860 840', '#ffd90f', ['jump']), tint('whale', '120 90 1080 740', '#5cc8f5', ['swimmer', 'bounce']).replace(/<path d="M-40 790[^>]*>/, ''), tint('longneck', '100 130 1080 740', '#9bd52b', ['nod']), tint('car', '160 250 910 620', '#ff7a6b', ['ride', 'wheel']), tint('cupcake', '230 10 740 870', '#ff9fcb', ['bounce']), tint('mushroom', '150 70 900 770', '#c39af0', ['bounce']), art('-72 -82 150 190', flower(0, 0, 1), 9).replace('fill="#fff"', 'fill="#ffa64d"')];
-let theme = 0; const open2 = { full: false, rest: false }, SHOW = 9;
-const more = (b, few, n) => { b.innerHTML = few ? ICON.down : ICON.less; b.setAttribute('aria-label', few ? (Lang.now === 'en' ? `Show all ${n}` : `모두 보기 (${n}장)`) : tr('조금만 보기')); };
-const shelf = (id, list) => { const btn = $(id === 'full' ? 'moreFull' : 'moreRest'), few = !theme && !open2[id] && list.length > SHOW; $(id).innerHTML = (few ? list.slice(0, SHOW) : list).map(card).join(''); btn.hidden = !!theme || list.length <= SHOW; more(btn, few, list.length); $(id).previousElementSibling.hidden = !list.length; };
+const KIND = [tint('chick', '170 40 860 840', '#ffd90f', ['jump']), tint('whale', '120 90 1080 740', '#5cc8f5', ['swimmer', 'bounce']).replace(/<path d="M-40 790[^>]*>/, ''), tint('longneck', '100 130 1080 740', '#9bd52b', ['nod']), tint('car', '160 250 910 620', '#ff7a6b', ['ride', 'wheel']), tint('cupcake', '230 10 740 870', '#ff9fcb', ['bounce']), tint('mushroom', '150 70 900 770', '#c39af0', ['bounce']), art('-72 -82 150 190', flower(0, 0, 1), 9).replace('fill="#fff"', 'fill="#ffa64d"')];
+const part = (i, x, y, w) => KIND[i].replace('<svg', `<svg x="${x}" y="${y}" width="${w}" height="${w}"`); // 모두: 여러 친구가 한데 모인 그림
+KIND.unshift(`<svg viewBox="0 0 120 120" aria-hidden="true">${part(0, 2, 0, 62)}${part(3, 52, 6, 66)}${part(1, 0, 58, 68)}${part(6, 66, 62, 54)}</svg>`);
+const MINE = THEMES.length; KIND.push(art('0 0 120 120', '<rect x="10" y="16" width="100" height="88" rx="10" fill="#ffb02e"/><rect x="24" y="30" width="72" height="60" rx="4"/><path d="M60 82 C26 60 38 36 60 50 C82 36 94 60 60 82Z" fill="#ff5a4f"/>', 6)); // 내가 그린 그림
+let theme = 0; const SHOW = 6;
+// 한 번에 여섯 장. 내 실력의 그림, 그림책, 다른 실력의 그림 차례이고 보던 쪽은 S.at에 적어 둡니다.
+const listOf = () => {
+  if (theme === MINE) return [...S.pages.slice().reverse(), ...Object.keys(mem).filter((k) => !/^sk-/.test(k) && mem[k]?.acts)];
+  const ids = THEMES[theme][1].split(' '), fits = (x) => (!theme || ids.includes(x.id)) && (!x.open || learned() > 2);
+  return [...new Set([...PICS.filter((x) => x.lv === S.lv && fits(x)).map((x) => x.id), ...Mix.list(S.lv, theme ? THEMES[theme][0] : ''), ...PICS.filter((x) => x.lv !== S.lv && fits(x)).map((x) => x.id)])];
+};
+const leaf = (go = 0) => {
+  const all = listOf(), pages = Math.max(1, Math.ceil(all.length / SHOW)), key = theme === MINE ? 'mine' : S.lv + '-' + theme; S.at = S.at || {};
+  let n = ((S.at[key] || 0) + go + pages) % pages; const at = (k) => all.slice(k * SHOW, k * SHOW + SHOW);
+  for (let i = 0; !go && theme !== MINE && i < pages && at(n).every((id) => mem[id]?.counted); i++) n = (n + 1) % pages; S.at[key] = n; if (go) keep();
+  $('bookPics').innerHTML = at(n).map(findPic).filter(Boolean).map(card).join(''); for (const b of [$('mixPrev'), $('mixNext')]) b.classList.toggle('off', pages < 2);
+  if (go && !calm && $('bookPics').animate) $('bookPics').animate([{ transform: `translateX(${go * 90}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
+};
+const FLIP = (d) => `<svg viewBox="0 0 60 72" stroke="#2a1a4a" stroke-width="5" stroke-linejoin="round" aria-hidden="true"><path d="${d}" fill="#ffd02e"/></svg>`;
+$('mixPrev').innerHTML = FLIP('M48 8 V64 L8 36Z'); $('mixNext').innerHTML = FLIP('M12 8 V64 L52 36Z'); $('toHome').innerHTML = backI('');
+const flip = (d) => { tone(d > 0 ? 520 : 440, .08); leaf(d); }; $('mixPrev').onclick = () => flip(-1); $('mixNext').onclick = () => flip(1);
+// 책장을 넘기듯 옆으로 밀어도 넘어갑니다.
+let sw = null; $('bookPics').addEventListener('touchstart', (e) => sw = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null, { passive: true });
+$('bookPics').addEventListener('touchend', (e) => { if (!sw) return; const x = e.changedTouches[0].clientX - sw[0], y = e.changedTouches[0].clientY - sw[1]; sw = null; if (Math.abs(x) > 60 && Math.abs(x) > Math.abs(y) * 1.5 && !$('mixNext').classList.contains('off')) { e.preventDefault(); flip(x < 0 ? 1 : -1); } });
 const draw = () => {
   document.documentElement.style.setProperty('--c', '#e8333a');
-  const n = nextPic(); $('start').dataset.id = n.id; $('start').firstChild.innerHTML = `<img alt="" src="${src(n)}">${T.fill[1]}`; $('scene').innerHTML = `<svg viewBox="-215 -240 430 650" fill="#fff" stroke="${K}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">${roro(RORO, `<path d="M-110 170 C-190 180 -214 250 -196 300 C-184 330 -146 320 -146 290 C-146 260 -130 240 -100 230Z" fill="${RORO.trim}"/><path d="M110 160 C160 150 200 120 206 90 C214 60 176 50 162 78 C152 110 130 120 104 126Z" fill="${RORO.trim}"/>`)}</svg>`;
-  const dots = (c) => `<span class="dots">${[0, 1].map((i) => `<b class="${c > i ? 'on' : ''}"></b>`).join('')}</span>`;
-  $('road').innerHTML = [['fill', tr('물감으로 톡'), S.c1, 1], ['brush', tr('붓으로 쓱쓱'), S.c2, 2], ['pencil', tr('연필로 상상'), 0, 3]].map(([k, l, c, s]) => `<li class="${S.stage < s ? 'wait' : ''}" aria-label="${l}"><i>${T[k][1]}</i><span>${s < 3 ? dots(S.stage > s ? NEED : c) : ''}</span></li>`).join('');
-  document.body.className = `lv${S.lv}${S.big ? ' big' : ''}`; $('road').parentNode.hidden = S.lv !== 2;
+  $('start').firstChild.innerHTML = `<svg viewBox="0 0 240 180" stroke="#2a1a4a" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${BOOK}</svg>`; $('scene').innerHTML = `<svg viewBox="-215 -240 430 650" fill="#fff" stroke="${K}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">${roro(RORO, `<path d="M-110 170 C-190 180 -214 250 -196 300 C-184 330 -146 320 -146 290 C-146 260 -130 240 -100 230Z" fill="${RORO.trim}"/><path d="M110 160 C160 150 200 120 206 90 C214 60 176 50 162 78 C152 110 130 120 104 126Z" fill="${RORO.trim}"/>`)}</svg>`;
+  document.body.className = `lv${S.lv}${S.big ? ' big' : ''}`;
   $('levels').innerHTML = LEVELS.map(([n, d], i) => `<button data-l="${i + 1}" aria-pressed="${S.lv === i + 1}"><img alt="" src="${src(PICS.find((x) => x.id === ['duck', 'bunny', 'hanok', 'mandala'][i]))}"><i>${`<b></b>`.repeat(i + 1)}</i><strong>${tr(n)}</strong></button>`).join('');
-  const ids = THEMES[theme][1].split(' '), fits = (x) => !theme || ids.includes(x.id), opens = PICS.filter((x) => x.open && fits(x));
-  $('chips').innerHTML = THEMES.map(([n], i) => `<button data-i="${i}" aria-pressed="${i === theme}"><i>${KIND[i]}</i><span>${tr(n)}</span></button>`).join('');
-  shelf('full', PICS.filter((x) => x.lv === S.lv && !x.open && fits(x))); $('open').innerHTML = opens.map(card).join(''); shelf('rest', PICS.filter((x) => x.lv !== S.lv && !x.open && fits(x))); $('openBox').hidden = S.lv === 1 || !opens.length;
-  mixes(); const all = S.pages.slice().reverse(), some = allPages ? all : all.slice(0, 5);
-  $('pages').innerHTML = `<button class="card new" data-id="new"><span class="f"><i>${T.brush[1]}</i></span>${tr('새 종이')}</button>` + some.map((id) => card(findPic(id))).join(''); $('allPages').hidden = all.length <= 5; more($('allPages'), !allPages, all.length); $('book').hidden = !all.length || !!theme;
+  $('chips').innerHTML = [...THEMES, ['내 그림']].map(([n], i) => `<button data-i="${i}" aria-pressed="${i === theme}"><i>${KIND[i]}</i><span>${tr(n)}</span></button>`).join('');
+  leaf();
   $('big').setAttribute('aria-pressed', S.big); $('big').textContent = S.big ? tr('보통 글씨로') : tr('큰 글씨로');
   Habit.draw();
 };
-$('home').addEventListener('click', (e) => { const b = e.target.closest('.card[data-id]'); if (!b) return; const x = findPic(b.dataset.id === 'new' ? newPage() : b.dataset.id); if (x.open && learned() < 3) { tone(240, .15, 180); toast(tr('연필을 만나면 열려요!')); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; } tone(520, .12, 700); go('pic-' + x.id); });
-$('start').onclick = () => { tone(520, .12, 700); go('pic-' + $('start').dataset.id); };
-$('surprise').onclick = () => { if (Math.random() < .75) { const m = [1, 2, 3].filter((n) => n <= Math.max(2, S.lv)).flatMap((n) => Mix.BOOKS[n]).filter((id) => !mem[id]); if (m.length) { cheer(); return go('pic-' + m[Math.floor(Math.random() * m.length)]); } } const a = PICS.filter((x) => !x.open && x.lv <= Math.max(2, S.lv)), b = a.filter((x) => !mem[x.id]?.acts), c = b.length ? b : a; cheer(); go('pic-' + c[Math.floor(Math.random() * c.length)].id); };
-$('sketchGo').onclick = () => { tone(520, .12, 700); go('pic-' + newPage()); };
+$('home').addEventListener('click', (e) => { const b = e.target.closest('.card[data-id]'); if (!b) return; const x = findPic(b.dataset.id); tone(520, .12, 700); from = 'book'; go('pic-' + x.id); });
+$('start').onclick = () => { tone(520, .12, 700); theme = 0; draw(); go('book'); };
+$('surprise').onclick = () => { from = ''; if (Math.random() < .75) { const m = [1, 2, 3].filter((n) => n <= Math.max(2, S.lv)).flatMap((n) => Mix.BOOKS[n]).filter((id) => !mem[id]); if (m.length) { cheer(); return go('pic-' + m[Math.floor(Math.random() * m.length)]); } } const a = PICS.filter((x) => !x.open && x.lv <= Math.max(2, S.lv)), b = a.filter((x) => !mem[x.id]?.acts), c = b.length ? b : a; cheer(); go('pic-' + c[Math.floor(Math.random() * c.length)].id); };
+$('sketchGo').onclick = () => { from = ''; tone(520, .12, 700); go('pic-' + newPage()); };
 $('chips').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; theme = +b.dataset.i; tone(480, .08); draw(); };
-for (const [b, k] of [['moreFull', 'full'], ['moreRest', 'rest']]) $(b).onclick = () => { open2[k] = !open2[k]; draw(); };
-$('allPages').onclick = () => { allPages = !allPages; draw(); };
-$('back').onclick = () => go('');
+$('back').onclick = $('toHome').onclick = () => { tone(440, .1, 330); back(); };
 const setLevel = (n) => { S.lv = n; keep(); draw(); };
 $('levels').onclick = (e) => { const b = e.target.closest('button'); if (b) setLevel(+b.dataset.l); };
 // 영어가 기본. 단추에는 바꿀 수 있는 다른 말이 적혀 있습니다.
@@ -451,6 +455,9 @@ $('lang').onclick = () => { S.lang = S.lang === 'en' ? 'ko' : 'en'; keep(); tone
 $('big').onclick = () => { S.big = !S.big; keep(); draw(); };
 
 /* ---------- 완성과 새 도구 만나기 ---------- */
+// 완성 창의 단추는 누르면 나올 그림을 그대로 보여 줍니다.
+const WHITE = uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="#fff"/></svg>');
+const face2 = (id, url, ic) => { const t = $(id).querySelector('span').textContent; $(id).innerHTML = `<i class="see"><img alt="" src="${url}">${ic}</i><span>${t}</span>`; };
 let gift = null, dl = null, still = null, playNo = 0;
 const confetti = () => { if (calm) return; for (let i = 0; i < 36; i++) { const b = document.createElement('i'); b.className = 'bit'; b.style.cssText = `left:${Math.random() * 100}%;background:${COLORS[i % 11][1]};animation-delay:${Math.random() * .8}s`; $('fin').append(b); setTimeout(() => b.remove(), 3600); } };
 const nudge = (el) => { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); };
@@ -473,14 +480,14 @@ $('done').onclick = () => {
   if (!calm) Promise.race([saving, new Promise((ok) => setTimeout(ok, 1500))]).then(() => run === playNo && pic === cur && $('fin').open && Play.start($('shot'), pic, P.canvas, B.canvas, still, awake, (asleep) => { if (!$('fin').open) return Play.stop(); cheer(); confetti(); if (asleep) $('finP').textContent = tr('하얀 친구들은 아직 자고 있어요. 칠해 주면 깨어나요!'); })).catch(() => {});
   $('finT').textContent = mine ? tr('내 그림이 살아났어요!') : pic.open ? tr('상상이 살아났어요!') : tr('그림이 살아났어요!');
   $('finP').className = 'sr'; $('finP').textContent = mine ? tr('세상에 하나뿐인 그림이에요.') : pic.open ? tr('로로 혼자서는 못 그릴 그림이에요.') : S.lv === 2 && S.stage === 2 && !gift && !work.used.brush ? tr('다음엔 붓으로도 칠해 볼까요?') : tr('이 색은 당신만 고를 수 있어요.');
-  label('more', mine ? tr('더 그릴래요') : tr('더 칠할래요')); label('again', mine ? tr('새 종이에 그릴래요') : tr('새로 칠할래요')); $('go').hidden = !!mine;
+  label('more', mine ? tr('더 그릴래요') : tr('더 칠할래요')); label('again', mine ? tr('새 종이에 그릴래요') : tr('새로 칠할래요')); $('go').hidden = !!mine; const nx = mine ? null : nextPic(pic.id); if (nx) { $('go').dataset.id = nx.id; face2('go', src(nx), ICON.next); } face2('again', mine ? WHITE : uri(wrap(pic.svg)), ''); face2('more', still.toDataURL('image/jpeg', .7), T.brush[1]);
   $('up').hidden = !(!mine && S.lv < 4 && !gift && learned() >= (S.lv === 2 ? 3 : 0) && S.won[S.lv] >= 3); if (!$('up').hidden) label('up', Lang.now === 'en' ? `Try “${tr(LEVELS[S.lv][0])}” next?` : `이제 “${LEVELS[S.lv][0]}” 해 볼까요?`);
-  Habit.end(pic.id); $('fin').showModal(); voice($('finT').textContent);
+  Habit.end(pic.id); if (!$('fin').classList.contains('bye')) { $('next').querySelector('svg').outerHTML = backI(from); label('next', from ? tr('그림 고르기') : tr('처음으로')); } $('fin').showModal(); voice($('finT').textContent);
 };
 $('more').onclick = () => { $('fin').close(); if (gift) meet(true); };
-$('up').onclick = () => { $('fin').close(); S.lv++; keep(); go(''); };
-$('go').onclick = () => { const id = pic.id; $('fin').close(); gift ? meet(false) : go('pic-' + nextPic(id).id); };
-$('next').onclick = () => { $('fin').close(); gift ? meet(false) : go(''); };
+$('up').onclick = () => { $('fin').close(); S.lv++; keep(); go('book'); };
+$('go').onclick = () => { $('fin').close(); gift ? meet(false) : go('pic-' + $('go').dataset.id); };
+$('next').onclick = () => { $('fin').close(); gift ? meet(false) : back(); };
 let stay = false;
 const meet = (s) => {
   stay = s; const k = gift; gift = null; S.pend = k; keep();
@@ -494,7 +501,7 @@ $('newOk').onclick = () => { $('new').close(); const k = S.pend; if (stay) { too
 $('fin').addEventListener('close', () => Play.stop());
 $('fin').addEventListener('cancel', (e) => { e.preventDefault(); $('more').click(); });
 $('new').addEventListener('cancel', (e) => { e.preventDefault(); $('newOk').click(); });
-window.appBack = () => { const d = document.querySelector('dialog[open]'); if (d) { d.dispatchEvent(new Event('cancel', { cancelable: true })) && d.close(); return true; } if (!$('studio').hidden) { go(''); return true; } return false; };
+window.appBack = () => { const d = document.querySelector('dialog[open]'); if (d) { d.dispatchEvent(new Event('cancel', { cancelable: true })) && d.close(); return true; } if (!$('studio').hidden || location.hash === '#book') { back(); return true; } return false; };
 // 자리만 있는 단추를 누르면 준비 중이라고 알려 줍니다.
 let toastT;
 const toast = (t) => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 2200); };

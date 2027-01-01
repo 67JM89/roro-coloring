@@ -19,27 +19,19 @@
 <main id="home">
   <section class="hero">
     <div class="scene" id="scene" aria-hidden="true"></div>
-    <div class="txt"><div class="name"><h1>로로랑 색칠해</h1><button class="ic" id="mute2"></button><button class="ic" id="vol2"></button><button class="ic gear" id="toGate" aria-label="설정"></button></div>
+    <div class="txt"><div class="name"><h1>로로랑 색칠해</h1><button class="ic" id="mute2"></button><button class="ic gear" id="toGate" aria-label="설정"></button></div>
       <div class="cta">
-        <button class="door" id="start"><i></i><span>색칠하기</span></button>
+        <button class="door" id="start"><i></i><span>그림책</span></button>
         <button class="door" id="sketchGo"><i></i><span>그리기</span></button>
         <button class="door" id="surprise"><i></i><span>깜짝 그림</span></button>
       </div></div>
   </section>
-  <section class="kinds"><div class="chips" id="chips"></div></section>
-  <section class="book mixes" id="mixes"><h2>그림책</h2><div class="grid" id="mixPics"></div><div class="leaf"><button class="ic" id="mixPrev" aria-label="앞 쪽"></button><span id="mixNo"></span><button class="ic" id="mixNext" aria-label="다음 쪽"></button></div></section>
-  <section class="book" id="book" hidden><h2>내 스케치북</h2><div class="grid" id="pages"></div><button class="ic down" id="allPages" hidden></button></section>
-  <section class="shelf">
-    <h2>내 실력에 맞는 그림</h2><div class="grid" id="full"></div><button class="ic down" id="moreFull" hidden></button>
-    <div id="openBox"><h2>로로가 그리다 멈춘 그림</h2><div class="grid" id="open"></div></div>
-    <h2>다른 그림도 칠할 수 있어요</h2><div class="grid" id="rest"></div><button class="ic down" id="moreRest" hidden></button>
-  </section>
-  <section class="road"><ol id="road"></ol></section>
-  <section class="skill"><h2>얼마나 칠해 봤나요?</h2><div id="levels"></div></section>
+  <section class="pick2" id="book"><div class="bar"><button class="back" id="toHome" aria-label="처음으로"></button><div class="chips" id="chips"></div></div>
+    <div class="turn"><button class="flip" id="mixPrev" aria-label="앞 쪽"></button><div class="grid" id="bookPics"></div><button class="flip" id="mixNext" aria-label="다음 쪽"></button></div></section>
   <div class="foot"></div>
 </main>
 <main id="studio" hidden>
-  <div class="top"><button class="ic" id="back" aria-label="그림 고르기로 돌아가기"></button><button class="say" id="say" aria-label="다시 듣기"></button><button class="ic" id="mute"></button><button class="ic" id="vol"></button><button class="go" id="done" aria-label="다 했어요"></button></div>
+  <div class="top"><button class="back" id="back" aria-label="뒤로"></button><button class="say" id="say" aria-label="다시 듣기"></button><button class="ic" id="mute"></button><button class="go" id="done" aria-label="다 했어요"></button></div>
   <div class="rail"><div id="tools"></div><div><button class="ic" id="undo" aria-label="되돌리기"></button><button class="ic" id="redo" aria-label="다시 하기"></button><button class="ic" id="wipe" aria-label="처음부터 다시"></button></div></div>
   <button class="tool" id="pal" data-t="erase" aria-label="지우개"></button>
   <div class="hold"><div class="paper" id="paper"><div id="sheet"><canvas id="cp" width="1600" height="1200"></canvas><canvas id="ck" width="1600" height="1200"></canvas><canvas id="cl" width="1600" height="1200"></canvas><canvas id="cr" width="1200" height="900"></canvas><canvas id="cv" width="1200" height="900"></canvas><div id="left"></div><div class="ring" id="ring" hidden></div></div></div></div>
@@ -47,13 +39,13 @@
 </main>
 <div id="held" aria-hidden="true" hidden></div><div id="guide" aria-hidden="true" hidden></div>
 <div id="toast" role="status" hidden></div>
-<dialog id="fin"><h2 id="finT"></h2><canvas id="shot" width="1200" height="900"></canvas><p id="finP"></p><div class="row faces"><button class="rb" id="next">처음으로</button><button class="rb" id="again">새로 칠할래요</button><button class="rb" id="more">더 칠할래요</button><button class="rb main" id="go">다음 그림</button><button class="rb main" id="up" hidden></button></div><div class="row small"><button id="save" data-soon="사진 저장" data-k="photo" aria-label="사진으로 저장"></button><button id="share" data-soon="공유" data-k="share" aria-label="공유하기"></button></div></dialog>
+<dialog id="fin"><h2 id="finT"></h2><canvas id="shot" width="1200" height="900"></canvas><p id="finP"></p><div class="row faces"><button class="rb" id="next">처음으로</button><button class="rb" id="again">새로 칠할래요</button><button class="rb" id="more">더 칠할래요</button><button class="rb main" id="go">다음 그림</button><button class="rb main" id="up" hidden></button></div><div class="row small" hidden><button id="save" data-soon="사진 저장" data-k="photo" aria-label="사진으로 저장"></button><button id="share" data-soon="공유" data-k="share" aria-label="공유하기"></button></div></dialog>
 <dialog id="new"><h2 id="newT"></h2><svg class="demo" id="demo" viewBox="0 0 460 210"></svg><p id="newP"></p><div class="row faces"><button class="rb main" id="newOk">써 볼래요</button></div></dialog>
 <dialog id="ask"><h2>처음부터 다시 할까요?</h2><p id="askP"></p><div class="pick"><button id="askNo"><img id="askPic" alt=""><span>그대로 둘래요</span></button><button id="askYes"><i></i><span>다시 할래요</span></button></div></dialog>
 <dialog id="gate"><h2>어른만 들어갈 수 있어요</h2><p id="sum"></p><div class="row" id="ans"></div><button class="pill soft" id="gateNo">닫기</button></dialog>
 <dialog id="adult"><h2>설정</h2>
   <div class="row left"><button class="pill soft" id="lang"></button><button class="pill soft" id="big" aria-pressed="false">큰 글씨로</button><button class="pill soft" id="bgm" aria-pressed="true">배경 음악</button></div>
-  <p>“배우는 중이에요”에서 쓰는 도구</p><div class="seg" id="seg"></div>
+  <div id="levels"></div><p>“배우는 중이에요”에서 쓰는 도구</p><div class="seg" id="seg"></div>
   <div class="row"><button class="pill" id="adultOk">닫기</button></div></dialog>
 <script src="lang.js"></script><script src="art.js"></script><script src="art2.js"></script><script src="story.js"></script><script src="mix.js"></script><script src="mix-play.js"></script><script src="mix-make.js"></script><script src="mix-index.js"></script><script src="mix-book.js"></script><script src="sound.js"></script><script src="react.js"></script><script src="live.js"></script><script src="play.js"></script><script src="voices.js"></script><script src="music.js"></script><script src="habit.js"></script><script src="app.js"></script><script src="web.js"></script>
 </body></html>
