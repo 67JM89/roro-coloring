@@ -38,6 +38,23 @@ const soundUI = () => {
 $('mute').onclick = () => { S.sound = !S.sound; keep(); soundUI(); Sound.pop(5); say(S.sound ? tr('소리를 켰어요.') : tr('소리를 껐어요.')); };
 $('vol').onclick = () => { if (S.sound) S.vol = (S.vol + 1) % 3; S.sound = true; keep(); soundUI(); Sound.pop(5 + S.vol); say(tr(`소리를 ${['작게', '보통으로', '크게'][S.vol]} 했어요.`)); };
 $('wipe').innerHTML = svgI('<path d="M8 4 H25 L33 12 V36 H8Z M25 4 V12 H33"/>');
+// 글을 몰라도 알 수 있게, 단추마다 그림을 넣고 글은 작게 곁들입니다.
+const art = (box, body, w = 9) => `<svg viewBox="${box}" fill="#fff" stroke="#2a1a4a" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${body}</svg>`;
+const ICON = {
+  check: '<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21 L16 31 L33 10"/></svg>',
+  home: art('0 0 60 60', '<path d="M6 30 L30 8 L54 30" fill="none"/><path d="M13 26 V52 H47 V26 L30 10Z" fill="#ffd02e"/><path d="M25 52 V38 H35 V52Z" fill="#ff5a4f"/>', 4),
+  again: art('0 0 60 60', '<path d="M14 5 H38 L49 16 V55 H14Z"/><path d="M38 5 V16 H49" fill="#cfd6e4"/><path d="M39 34 a9 9 0 1 1 -3 -7 M37 20 V28 H29" fill="none"/>', 4),
+  brush: T.brush[1], next: art('0 0 60 60', '<path d="M8 22 H30 V9 L54 30 L30 51 V38 H8Z"/>', 4), up: art('-60 -60 120 120', star(0, 0, 52).replace('/>', ' fill="#ffd02e"/>')),
+  photo: art('0 0 60 60', '<path d="M6 18 H18 L23 10 H37 L42 18 H54 V50 H6Z"/><circle cx="30" cy="33" r="10" fill="#5cc8f5"/>', 4), share: art('0 0 60 60', '<path d="M18 30 L42 15 M18 30 L42 45" fill="none"/><circle cx="16" cy="30" r="8"/><circle cx="44" cy="14" r="8"/><circle cx="44" cy="46" r="8"/>', 4),
+  down: svgI('<path d="M7 14 L20 27 L33 14"/>'), less: svgI('<path d="M7 27 L20 14 L33 27"/>'),
+  zoom: svgI('<circle cx="17" cy="17" r="11"/><path d="M26 26 L35 35 M17 12 V22 M12 17 H22"/>'), unzoom: svgI('<circle cx="17" cy="17" r="11"/><path d="M26 26 L35 35 M12 17 H22"/>'),
+  soft: '<svg viewBox="0 0 44 40" stroke="#2a1a4a" stroke-width="3" aria-hidden="true"><circle cx="15" cy="25" r="11" fill="#8fc9bd"/><circle cx="29" cy="25" r="11" fill="#f3c6cf"/><circle cx="22" cy="14" r="11" fill="#d9b24a"/></svg>',
+  page: art('0 0 240 180', '<rect x="12" y="12" width="216" height="156" rx="16"/><g fill="none" stroke-width="15"><path d="M44 138 A76 76 0 0 1 196 138" stroke="#e8333a"/><path d="M66 138 A54 54 0 0 1 174 138" stroke="#ffb02e"/><path d="M88 138 A32 32 0 0 1 152 138" stroke="#2fb6c9"/></g>' + `<g transform="translate(132 62) scale(1.75)" style="--c:#ff8fc0" stroke-width="3">${T.brush[1].replace(/<svg[^>]*>|<\/svg>/g, '')}</g>`, 7),
+  gift: art('0 0 240 180', '<g class="lid"><path d="M120 62 C70 56 62 10 96 14 C116 18 120 40 120 62 C120 40 124 18 144 14 C178 10 170 56 120 62Z" fill="#ffd02e"/><rect x="38" y="58" width="164" height="36" rx="8" fill="#ff8fc0"/><path d="M106 58 H134 V94 H106Z" fill="#ffd02e"/></g><rect x="50" y="94" width="140" height="76" rx="8" fill="#ff5a4f"/><path d="M106 94 H134 V170 H106Z" fill="#ffd02e"/>', 7),
+};
+const deco = (id, svg) => { const b = $(id); b.innerHTML = svg + `<span>${b.textContent}</span>`; }, label = (id, t) => $(id).querySelector('span').textContent = t;
+for (const [id, k] of [['next', 'home'], ['again', 'again'], ['more', 'brush'], ['go', 'next'], ['up', 'up'], ['newOk', 'next']]) deco(id, ICON[k]);
+$('done').innerHTML = ICON.check; $('back').innerHTML = ICON.home; $('save').innerHTML = ICON.photo; $('share').innerHTML = ICON.share; $('sketchGo').firstChild.innerHTML = ICON.page; $('surprise').firstChild.innerHTML = ICON.gift;
 const roroFace = `<svg viewBox="-215 -245 430 385" fill="#fff" stroke="${K}" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">${roroHead(RORO)}</svg>`;
 const starI = `<svg viewBox="-60 -60 120 120" fill="#ffd02e" stroke="#2a1a4a" stroke-width="9" stroke-linejoin="round">${star(0, 0, 50)}</svg>`;
 
@@ -256,7 +273,7 @@ const ui = () => {
   $('undo').disabled = !hist.length; $('redo').disabled = !fut.length;
   let h = ''; if (learned() > 1) { h = (S.lv > 2 ? [[.65, tr('아주 연하게')], [.35, tr('연하게')], [0, tr('그대로')], [-.22, tr('진하게')], [-.45, tr('아주 진하게')]] : [[.45, tr('연하게')], [0, tr('그대로')], [-.3, tr('진하게')]]).map(([a, n]) => { const c = a ? shade(base, a) : base; return `<button class="shade" data-s="${c}" aria-label="${n}" aria-pressed="${c === color}" style="background:${c}"></button>`; }).join('');
     if (tool !== 'fill') h += '<hr>' + [10, 20, 32].map((d, i) => `<button data-z="${i}" aria-label="${tr('굵기')} ${i + 1}" aria-pressed="${i === size}"><i style="width:${d}px;height:${d}px"></i></button>`).join('');
-    if (S.lv > 2) h += `<hr><button data-p="1" aria-pressed="${soft}">${tr('은은한 색')}</button><button data-v="1" aria-pressed="${zoom.k > 1 || picking}">${zoom.k > 1 ? tr('원래 크기') : tr('크게 보기')}</button>`; }
+    if (S.lv > 2) h += `<hr><button data-p="1" aria-pressed="${soft}" aria-label="${tr('은은한 색')}">${ICON.soft}</button><button data-v="1" aria-pressed="${zoom.k > 1 || picking}" aria-label="${zoom.k > 1 ? tr('원래 크기') : tr('크게 보기')}">${zoom.k > 1 ? ICON.unzoom : ICON.zoom}</button>`; }
   $('opts').innerHTML = h; $('opts').hidden = !h;
   for (const b of $('pots').children) b.setAttribute('aria-pressed', b.dataset.c === base);
 };
@@ -311,7 +328,7 @@ const openPic = async (id) => {
 const go = (h) => { if (location.hash.slice(1) === h) route(); else location.hash = h; };
 const route = () => { const id = location.hash.replace(/^#pic-/, ''), x = findPic(id); for (const d of document.querySelectorAll('dialog[open]')) d.close(); if (pic) { settle(); flush(); } if (x && (!x.open || learned() > 2)) openPic(id); else home(); };
 addEventListener('hashchange', route);
-const nextPic = () => { const ok = PICS.filter((x) => x.lv === S.lv && (!x.open || learned() > 2)); return ok.find((x) => !mem[x.id]?.counted) || ok[0]; };
+const nextPic = (but) => { const ok = PICS.filter((x) => x.lv === S.lv && x.id !== but && (!x.open || learned() > 2)); return ok.find((x) => !mem[x.id]?.counted) || ok[Math.floor(Math.random() * ok.length)]; };
 const home = async () => {
   const t = ++token; try { speechSynthesis.cancel(); } catch {}
   React1.stop(); $('studio').hidden = true; $('home').hidden = false; pic = work = null; document.body.classList.remove('sketch'); await saving; await Promise.all([...PICS.map((x) => x.id), ...S.pages].map(getWork)); if (t !== token) return; draw();
@@ -321,24 +338,29 @@ const card = (x) => { const lock = x.open && learned() < 3; return `<button clas
 let allPages = false;
 // 그림이 많아서 주제로 골라 봅니다. 주제를 안 고르면 조금씩만 보여 줍니다.
 const THEMES = [['모두', ''], ['동물', 'bunny hero bus dream magic duck balloon butterfly owl snail chick elephant ladybug penguin lion pig frog puppy panda fox unicorn giraffe monkey koala hedgehog peacock'], ['바다', 'sea fish whale turtle boat crab jellyfish dolphin lighthouse seaturtle koi'], ['공룡', 'dino longneck tricera'], ['탈것', 'rocket bus car boat train firetruck helicopter hotair digger'], ['음식', 'icecream apple cupcake cake fruit'], ['집과 풍경', 'hanok mushroom castle lighthouse treehouse farm windmill ferris snowman xmas smile'], ['꽃과 무늬', 'mandala butterfly peony jogakbo snowflake heart sunflower peacock koi']];
+// 주제 그림: 도안에서 한 친구만 꺼내 색을 입힙니다.
+const tint = (id, box, fill, only) => art(box, PICS.find((x) => x.id === id).L.filter((l) => only.includes(l[0])).map((l) => l[3]).join(''), 16).replace('fill="#fff"', `fill="${fill}"`);
+const KIND = [art('0 0 120 120', [['#ff5a4f', 34, 34], ['#ffd02e', 86, 34], ['#5cc8f5', 34, 86], ['#9bd52b', 86, 86]].map(([c, x, y]) => `<circle cx="${x}" cy="${y}" r="21" fill="${c}"/>`).join(''), 5), tint('chick', '170 40 860 840', '#ffd90f', ['jump']), tint('whale', '120 90 1080 740', '#5cc8f5', ['swimmer', 'bounce']).replace(/<path d="M-40 790[^>]*>/, ''), tint('longneck', '100 130 1080 740', '#9bd52b', ['nod']), tint('car', '160 250 910 620', '#ff7a6b', ['ride', 'wheel']), tint('cupcake', '230 10 740 870', '#ff9fcb', ['bounce']), tint('mushroom', '150 70 900 770', '#c39af0', ['bounce']), art('-72 -82 150 190', flower(0, 0, 1), 9).replace('fill="#fff"', 'fill="#ffa64d"')];
 let theme = 0; const open2 = { full: false, rest: false }, SHOW = 9;
-const shelf = (id, list) => { const btn = $(id === 'full' ? 'moreFull' : 'moreRest'), few = !theme && !open2[id] && list.length > SHOW; $(id).innerHTML = (few ? list.slice(0, SHOW) : list).map(card).join(''); btn.hidden = !!theme || list.length <= SHOW; btn.textContent = few ? (Lang.now === 'en' ? `Show all ${list.length}` : `모두 보기 (${list.length}장)`) : tr('조금만 보기'); $(id).previousElementSibling.hidden = !list.length; };
+const more = (b, few, n) => { b.innerHTML = few ? ICON.down : ICON.less; b.setAttribute('aria-label', few ? (Lang.now === 'en' ? `Show all ${n}` : `모두 보기 (${n}장)`) : tr('조금만 보기')); };
+const shelf = (id, list) => { const btn = $(id === 'full' ? 'moreFull' : 'moreRest'), few = !theme && !open2[id] && list.length > SHOW; $(id).innerHTML = (few ? list.slice(0, SHOW) : list).map(card).join(''); btn.hidden = !!theme || list.length <= SHOW; more(btn, few, list.length); $(id).previousElementSibling.hidden = !list.length; };
 const draw = () => {
   document.documentElement.style.setProperty('--c', '#e8333a');
-  const n = nextPic(); $('scene').innerHTML = `<svg viewBox="-215 -240 430 650" fill="#fff" stroke="${K}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">${roro(RORO, `<path d="M-110 170 C-190 180 -214 250 -196 300 C-184 330 -146 320 -146 290 C-146 260 -130 240 -100 230Z" fill="${RORO.trim}"/><path d="M110 160 C160 150 200 120 206 90 C214 60 176 50 162 78 C152 110 130 120 104 126Z" fill="${RORO.trim}"/>`)}</svg><button data-id="${n.id}" aria-label="${tr(n.name)}, ${tr('색칠하기')}"><img alt="" src="${src(n)}"></button>`;
+  const n = nextPic(); $('start').dataset.id = n.id; $('start').firstChild.innerHTML = `<img alt="" src="${src(n)}">${T.fill[1]}`; $('scene').innerHTML = `<svg viewBox="-215 -240 430 650" fill="#fff" stroke="${K}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">${roro(RORO, `<path d="M-110 170 C-190 180 -214 250 -196 300 C-184 330 -146 320 -146 290 C-146 260 -130 240 -100 230Z" fill="${RORO.trim}"/><path d="M110 160 C160 150 200 120 206 90 C214 60 176 50 162 78 C152 110 130 120 104 126Z" fill="${RORO.trim}"/>`)}</svg>`;
   const dots = (c) => `<span class="dots">${[0, 1].map((i) => `<b class="${c > i ? 'on' : ''}"></b>`).join('')}</span>`;
-  $('road').innerHTML = [['fill', tr('물감으로 톡'), S.c1, 1], ['brush', tr('붓으로 쓱쓱'), S.c2, 2], ['pencil', tr('연필로 상상'), 0, 3]].map(([k, l, c, s]) => `<li class="${S.stage < s ? 'wait' : ''}"><i>${T[k][1]}</i><span>${l}${s < 3 ? dots(S.stage > s ? NEED : c) : ''}</span></li>`).join('');
+  $('road').innerHTML = [['fill', tr('물감으로 톡'), S.c1, 1], ['brush', tr('붓으로 쓱쓱'), S.c2, 2], ['pencil', tr('연필로 상상'), 0, 3]].map(([k, l, c, s]) => `<li class="${S.stage < s ? 'wait' : ''}" aria-label="${l}"><i>${T[k][1]}</i><span>${s < 3 ? dots(S.stage > s ? NEED : c) : ''}</span></li>`).join('');
   document.body.className = `lv${S.lv}${S.big ? ' big' : ''}`; $('intro').textContent = tr(LEVELS[S.lv - 1][2]); $('road').parentNode.hidden = S.lv !== 2;
-  $('levels').innerHTML = LEVELS.map(([n, d], i) => `<button data-l="${i + 1}" aria-pressed="${S.lv === i + 1}"><i>${`<b></b>`.repeat(i + 1)}</i><strong>${tr(n)}</strong><span>${tr(d)}</span></button>`).join('');
+  $('levels').innerHTML = LEVELS.map(([n, d], i) => `<button data-l="${i + 1}" aria-pressed="${S.lv === i + 1}"><img alt="" src="${src(PICS.find((x) => x.id === ['duck', 'bunny', 'hanok', 'mandala'][i]))}"><i>${`<b></b>`.repeat(i + 1)}</i><strong>${tr(n)}</strong><span>${tr(d)}</span></button>`).join('');
   const ids = THEMES[theme][1].split(' '), fits = (x) => !theme || ids.includes(x.id), opens = PICS.filter((x) => x.open && fits(x));
-  $('chips').innerHTML = THEMES.map(([n], i) => `<button data-i="${i}" aria-pressed="${i === theme}">${tr(n)}</button>`).join('');
+  $('chips').innerHTML = THEMES.map(([n], i) => `<button data-i="${i}" aria-pressed="${i === theme}"><i>${KIND[i]}</i><span>${tr(n)}</span></button>`).join('');
   shelf('full', PICS.filter((x) => x.lv === S.lv && !x.open && fits(x))); $('open').innerHTML = opens.map(card).join(''); shelf('rest', PICS.filter((x) => x.lv !== S.lv && !x.open && fits(x))); $('openBox').hidden = S.lv === 1 || !opens.length;
   const all = S.pages.slice().reverse(), some = allPages ? all : all.slice(0, 5);
-  $('pages').innerHTML = `<button class="card new" data-id="new"><span class="f"><i>${T.brush[1]}</i></span>${tr('새 종이')}</button>` + some.map((id) => card(findPic(id))).join(''); $('allPages').hidden = all.length <= 5; $('allPages').textContent = allPages ? tr('조금만 보기') : Lang.now === 'en' ? `Show all ${all.length}` : `모두 보기 (${all.length}장)`;
+  $('pages').innerHTML = `<button class="card new" data-id="new"><span class="f"><i>${T.brush[1]}</i></span>${tr('새 종이')}</button>` + some.map((id) => card(findPic(id))).join(''); $('allPages').hidden = all.length <= 5; more($('allPages'), !allPages, all.length); $('book').hidden = !all.length || !!theme;
   $('big').setAttribute('aria-pressed', S.big); $('big').textContent = S.big ? tr('보통 글씨로') : tr('큰 글씨로');
 };
-$('home').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (!b) return; const x = findPic(b.dataset.id === 'new' ? newPage() : b.dataset.id); if (x.open && learned() < 3) { tone(240, .15, 180); toast(tr('연필을 만나면 열려요!')); return; } tone(520, .12, 700); go('pic-' + x.id); });
-$('start').onclick = () => { tone(520, .12, 700); go('pic-' + nextPic().id); };
+$('home').addEventListener('click', (e) => { const b = e.target.closest('.card[data-id]'); if (!b) return; const x = findPic(b.dataset.id === 'new' ? newPage() : b.dataset.id); if (x.open && learned() < 3) { tone(240, .15, 180); toast(tr('연필을 만나면 열려요!')); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; } tone(520, .12, 700); go('pic-' + x.id); });
+$('start').onclick = () => { tone(520, .12, 700); go('pic-' + $('start').dataset.id); };
+$('surprise').onclick = () => { const a = PICS.filter((x) => !x.open && x.lv <= Math.max(2, S.lv)), b = a.filter((x) => !mem[x.id]?.acts), c = b.length ? b : a; cheer(); go('pic-' + c[Math.floor(Math.random() * c.length)].id); };
 $('sketchGo').onclick = () => { tone(520, .12, 700); go('pic-' + newPage()); };
 $('chips').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; theme = +b.dataset.i; tone(480, .08); draw(); };
 for (const [b, k] of [['moreFull', 'full'], ['moreRest', 'rest']]) $(b).onclick = () => { open2[k] = !open2[k]; draw(); };
@@ -347,17 +369,18 @@ $('back').onclick = () => go('');
 const setLevel = (n) => { S.lv = n; keep(); draw(); };
 $('levels').onclick = (e) => { const b = e.target.closest('button'); if (b) setLevel(+b.dataset.l); };
 // 영어가 기본. 단추에는 바꿀 수 있는 다른 말이 적혀 있습니다.
-const setLang = () => { Lang.set(S.lang); document.title = tr('로로랑 색칠해'); $('lang').textContent = S.lang === 'en' ? '한국어' : 'English'; $('lang').lang = S.lang === 'en' ? 'ko' : 'en'; $('pal').lastChild.textContent = tr('지우개'); pots(); soundUI(); };
+const setLang = () => { Lang.set(S.lang); document.title = tr('로로랑 색칠해'); $('lang').textContent = S.lang === 'en' ? '한국어' : 'English'; $('lang').lang = S.lang === 'en' ? 'ko' : 'en'; $('pal').lastChild.textContent = tr('지우개'); pots(); soundUI(); if ($('adult').open) adult(); };
 $('lang').onclick = () => { S.lang = S.lang === 'en' ? 'ko' : 'en'; keep(); tone(520, .12, 700); setLang(); draw(); };
 $('big').onclick = () => { S.big = !S.big; keep(); draw(); };
 
 /* ---------- 완성과 새 도구 만나기 ---------- */
 let gift = null, dl = null, still = null;
 const confetti = () => { if (calm) return; for (let i = 0; i < 36; i++) { const b = document.createElement('i'); b.className = 'bit'; b.style.cssText = `left:${Math.random() * 100}%;background:${COLORS[i % 11][1]};animation-delay:${Math.random() * .8}s`; $('fin').append(b); setTimeout(() => b.remove(), 3600); } };
+const nudge = (el) => { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); };
 $('done').onclick = () => {
   if (!work) return; settle();
-  const mine = pic.sketch; if (mine && empty()) { tone(300, .15, 380); return say(tr('먼저 마음대로 그려 볼까요?')); }
-  if (!mine && work.acts < (S.lv === 1 ? 2 : MIN_ACTS)) { tone(300, .15, 380); return say(tr('조금만 더 칠해 볼까요?')); }
+  const mine = pic.sketch; if (mine && empty()) { tone(300, .15, 380); nudge($('pots')); return say(tr('먼저 마음대로 그려 볼까요?')); }
+  if (!mine && work.acts < (S.lv === 1 ? 2 : MIN_ACTS)) { tone(300, .15, 380); nudge($('pots')); return say(tr('조금만 더 칠해 볼까요?')); }
   gift = null;
   if (!work.counted && !mine) {
     S.won[S.lv] = (S.won[S.lv] || 0) + 1;
@@ -371,12 +394,13 @@ $('done').onclick = () => {
   if (!calm) Play.start($('shot'), pic, P.canvas, B.canvas, still, awake, (asleep) => { if (!$('fin').open) return Play.stop(); cheer(); confetti(); if (asleep) $('finP').textContent = tr('하얀 친구들은 아직 자고 있어요. 칠해 주면 깨어나요!'); }).catch(() => {});
   $('finT').textContent = mine ? tr('내 그림이 살아났어요!') : pic.open ? tr('상상이 살아났어요!') : tr('그림이 살아났어요!');
   $('finP').textContent = mine ? tr('세상에 하나뿐인 그림이에요.') : pic.open ? tr('로로 혼자서는 못 그릴 그림이에요.') : S.lv === 2 && S.stage === 2 && !gift && !work.used.brush ? tr('다음엔 붓으로도 칠해 볼까요?') : tr('이 색은 당신만 고를 수 있어요.');
-  $('more').textContent = mine ? tr('더 그릴래요') : tr('더 칠할래요'); $('again').textContent = mine ? tr('새 종이에 그릴래요') : tr('새로 칠할래요');
-  $('up').hidden = !(!mine && S.lv < 4 && !gift && learned() >= (S.lv === 2 ? 3 : 0) && S.won[S.lv] >= 3); if (!$('up').hidden) $('up').textContent = Lang.now === 'en' ? `Try “${tr(LEVELS[S.lv][0])}” next?` : `이제 “${LEVELS[S.lv][0]}” 해 볼까요?`;
+  label('more', mine ? tr('더 그릴래요') : tr('더 칠할래요')); label('again', mine ? tr('새 종이에 그릴래요') : tr('새로 칠할래요')); $('go').hidden = !!mine;
+  $('up').hidden = !(!mine && S.lv < 4 && !gift && learned() >= (S.lv === 2 ? 3 : 0) && S.won[S.lv] >= 3); if (!$('up').hidden) label('up', Lang.now === 'en' ? `Try “${tr(LEVELS[S.lv][0])}” next?` : `이제 “${LEVELS[S.lv][0]}” 해 볼까요?`);
   $('fin').showModal(); voice($('finT').textContent);
 };
 $('more').onclick = () => { $('fin').close(); if (gift) meet(true); };
 $('up').onclick = () => { $('fin').close(); S.lv++; keep(); go(''); };
+$('go').onclick = () => { const id = pic.id; $('fin').close(); gift ? meet(false) : go('pic-' + nextPic(id).id); };
 $('next').onclick = () => { $('fin').close(); gift ? meet(false) : go(''); };
 let stay = false;
 const meet = (s) => {
@@ -401,11 +425,12 @@ const useDl = async () => { try { dl = await window.claude?.use?.('downloads'); 
 if (READY.photo) useDl();
 $('save').onclick = async () => { if (!READY.photo) return; try { const b = await blob(still, 'image/png'); await dl.save({ filename: `${tr(pic.name)}.png`, data: b }); $('finP').textContent = tr('사진으로 저장했어요!'); } catch { $('finP').textContent = tr('저장하지 않았어요. 다시 눌러도 돼요.'); } };
 
-$('wipe').onclick = () => { settle(); $('askP').textContent = pic.sketch ? tr('이 종이에 그린 그림이 모두 지워져요.') : tr('지금까지 칠한 색이 모두 지워져요.'); $('ask').showModal(); voice(tr('처음부터 다시 할까요?')); };
+$('wipe').onclick = () => { settle(); $('askP').textContent = pic.sketch ? tr('이 종이에 그린 그림이 모두 지워져요.') : tr('지금까지 칠한 색이 모두 지워져요.'); const th = document.createElement('canvas'); th.width = 480; th.height = 360; paint(th, 480, 360); $('askPic').src = th.toDataURL('image/jpeg', .85); $('ask').showModal(); voice(tr('처음부터 다시 할까요?')); };
 $('askNo').onclick = () => $('ask').close();
 const blank = () => { if (!work) return; settle(); P.clearRect(0, 0, W, H); B.clearRect(0, 0, W, H); commit(ALL, true); work = fresh(); dirty(); say(easy() ? tr('아무 데나 톡! 눌러 보세요.') : tr(pic.ask) || tr(TIP[tool])); };
 $('askYes').onclick = () => { $('ask').close(); blank(); };
-$('again').onclick = () => { $('fin').close(); if (pic.sketch) return go('pic-' + newPage()); blank(); if (gift) meet(true); };
+$('again').onclick = () => { $('fin').close(); if (pic.sketch) return go('pic-' + newPage()); $('wipe').click(); };
+$('ask').addEventListener('close', () => { if (gift) meet(true); }); // 새 도구는 어느 쪽을 골라도 만납니다.
 
 /* ---------- 어른용 ---------- */
 $('toGate').onclick = () => { const a = 6 + Math.floor(Math.random() * 4), b = 5 + Math.floor(Math.random() * 4), r = a + b; $('sum').textContent = `${a} + ${b} = ?`; $('ans').innerHTML = [r - 1, r, r + 2].sort(() => Math.random() - .5).map((v) => `<button class="pill" data-v="${v}">${v}</button>`).join(''); $('ans').onclick = (e) => { const v = e.target.dataset.v; if (!v) return; $('gate').close(); if (+v === r) { adult(); $('adult').showModal(); } }; $('gate').showModal(); };

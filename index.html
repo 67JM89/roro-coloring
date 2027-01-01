@@ -15,35 +15,39 @@
 <script>if(!window.HTMLDialogElement||!HTMLDialogElement.prototype.showModal)document.write('<p style="padding:24px;font-size:20px">This iPad needs iPadOS 15.4 or later. Please update it in Settings.<br>이 기기는 iPadOS 15.4 이상이 필요해요. 설정에서 업데이트해 주세요.</p>')</script>
 <main id="home">
   <section class="hero">
-    <div class="txt"><button class="langb" id="lang"></button><h1>로로랑 색칠해</h1>
-      <p id="intro">로봇 로로는 선만 그릴 줄 알아요. 색을 칠해 주면 그림이 살아나요!</p>
-      <div class="cta"><button class="pill" id="start">색칠하러 가기</button><button class="pill soft" id="sketchGo">빈 스케치북</button><button class="pill soft" id="big" aria-pressed="false">큰 글씨로</button></div></div>
-    <div class="scene" id="scene"></div>
+    <div class="scene" id="scene" aria-hidden="true"></div>
+    <div class="txt"><h1>로로랑 색칠해</h1>
+      <div class="cta">
+        <button class="door" id="start"><i></i><span>색칠하기</span></button>
+        <button class="door" id="sketchGo"><i></i><span>그리기</span></button>
+        <button class="door" id="surprise"><i></i><span>깜짝 그림</span></button>
+      </div></div>
   </section>
-  <section class="book"><h2>내 스케치북</h2><p class="sub">하얀 종이에 마음대로 그려요. 다 그리면 내 그림이 살아 움직여요.</p><div class="grid" id="pages"></div><button class="pill soft" id="allPages" hidden></button></section>
-  <section class="skill"><h2>얼마나 칠해 봤나요?</h2><div id="levels"></div></section>
-  <section class="road"><ol id="road"></ol></section>
+  <section class="kinds"><div class="chips" id="chips"></div></section>
+  <section class="book" id="book" hidden><h2>내 스케치북</h2><div class="grid" id="pages"></div><button class="ic down" id="allPages" hidden></button></section>
   <section class="shelf">
-    <div class="chips" id="chips"></div>
-    <h2>내 실력에 맞는 그림</h2><div class="grid" id="full"></div><button class="pill soft more" id="moreFull" hidden></button>
-    <div id="openBox"><h2>로로가 그리다 멈춘 그림</h2><p class="sub">빠진 곳은 로로도 몰라요. 연필로 상상해서 그려 주세요.</p><div class="grid" id="open"></div></div>
-    <h2>다른 그림도 칠할 수 있어요</h2><div class="grid" id="rest"></div><button class="pill soft more" id="moreRest" hidden></button>
+    <h2>내 실력에 맞는 그림</h2><div class="grid" id="full"></div><button class="ic down" id="moreFull" hidden></button>
+    <div id="openBox"><h2>로로가 그리다 멈춘 그림</h2><div class="grid" id="open"></div></div>
+    <h2>다른 그림도 칠할 수 있어요</h2><div class="grid" id="rest"></div><button class="ic down" id="moreRest" hidden></button>
   </section>
-  <div class="foot"><button class="pill soft" id="toGate">어른용 설정</button></div>
+  <section class="road"><ol id="road"></ol></section>
+  <section class="skill"><h2>얼마나 칠해 봤나요?</h2><div id="levels"></div><p id="intro"></p></section>
+  <div class="foot"><button class="grown" id="toGate">어른용 설정</button></div>
 </main>
 <main id="studio" hidden>
-  <div class="top"><button class="ic" id="back" aria-label="그림 고르기로 돌아가기"></button><button class="say" id="say" aria-label="다시 듣기"></button><button class="ic" id="mute"></button><button class="ic" id="vol"></button><button class="pill" id="done">다 했어요</button></div>
+  <div class="top"><button class="ic" id="back" aria-label="그림 고르기로 돌아가기"></button><button class="say" id="say" aria-label="다시 듣기"></button><button class="ic" id="mute"></button><button class="go" id="done" aria-label="다 했어요"></button></div>
   <div class="rail"><div id="tools"></div><div><button class="ic" id="undo" aria-label="되돌리기"></button><button class="ic" id="redo" aria-label="다시 하기"></button><button class="ic" id="wipe" aria-label="처음부터 다시"></button></div></div>
   <button class="tool" id="pal" data-t="erase" aria-label="지우개"></button>
   <div class="hold"><div class="paper" id="paper"><div id="sheet"><canvas id="cp" width="1600" height="1200"></canvas><canvas id="ck" width="1600" height="1200"></canvas><canvas id="cl" width="1600" height="1200"></canvas><canvas id="cr" width="1200" height="900"></canvas><canvas id="cv" width="1200" height="900"></canvas><div id="left"></div><div class="ring" id="ring" hidden></div></div></div></div>
   <div class="tray"><div class="opts" id="opts"></div><div class="pots" id="pots"></div></div>
 </main>
 <div id="toast" role="status" hidden></div>
-<dialog id="fin"><h2 id="finT"></h2><canvas id="shot" width="1200" height="900"></canvas><p id="finP"></p><div class="row"><button class="pill soft" id="more">더 칠할래요</button><button class="pill soft" id="again">새로 칠할래요</button><button class="pill" id="next">좋아요</button></div><div class="row"><button class="pill" id="up" hidden></button></div><div class="row small"><button id="save" data-soon="사진 저장" data-k="photo">사진으로 저장</button><button id="share" data-soon="공유" data-k="share">공유하기</button></div></dialog>
-<dialog id="new"><h2 id="newT"></h2><svg class="demo" id="demo" viewBox="0 0 460 210"></svg><p id="newP"></p><button class="pill" id="newOk">써 볼래요</button></dialog>
-<dialog id="ask"><h2>처음부터 다시 할까요?</h2><p id="askP"></p><div class="row"><button class="pill soft" id="askNo">아니요</button><button class="pill" id="askYes">다시 할래요</button></div></dialog>
+<dialog id="fin"><h2 id="finT"></h2><canvas id="shot" width="1200" height="900"></canvas><p id="finP"></p><div class="row faces"><button class="rb" id="next">처음으로</button><button class="rb" id="again">새로 칠할래요</button><button class="rb" id="more">더 칠할래요</button><button class="rb main" id="go">다음 그림</button><button class="rb main" id="up" hidden></button></div><div class="row small"><button id="save" data-soon="사진 저장" data-k="photo" aria-label="사진으로 저장"></button><button id="share" data-soon="공유" data-k="share" aria-label="공유하기"></button></div></dialog>
+<dialog id="new"><h2 id="newT"></h2><svg class="demo" id="demo" viewBox="0 0 460 210"></svg><p id="newP"></p><div class="row faces"><button class="rb main" id="newOk">써 볼래요</button></div></dialog>
+<dialog id="ask"><h2>처음부터 다시 할까요?</h2><p id="askP"></p><div class="pick"><button id="askNo"><img id="askPic" alt=""><span>그대로 둘래요</span></button><button id="askYes"><i></i><span>다시 할래요</span></button></div></dialog>
 <dialog id="gate"><h2>어른만 들어갈 수 있어요</h2><p id="sum"></p><div class="row" id="ans"></div><button class="pill soft" id="gateNo">닫기</button></dialog>
 <dialog id="adult"><h2>어른용 설정</h2>
+  <div class="row left"><button class="pill soft" id="lang"></button><button class="pill soft" id="big" aria-pressed="false">큰 글씨로</button><button class="ic" id="vol"></button></div>
   <p>“배우는 중이에요”에서 쓰는 도구</p><div class="seg" id="seg"></div>
   <p>색칠한 부분만 깨어나 움직입니다. 골고루 칠할수록 그림이 더 많이 살아납니다. 색마다 다른 음이 나서 칠하는 순서가 노래가 됩니다. 사진 저장과 공유는 아직 준비 중입니다.</p>
   <p>돌이 안 된 아기에게는 화면을 보여 주지 않는 것이 좋고, 만 1세도 권하지 않는다는 것이 세계보건기구의 안내입니다. 아주 어린 아이와는 어른이 곁에서 짧게 즐겨 주세요.</p>
